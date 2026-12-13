@@ -54,14 +54,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/maadeps-download.py x64-windows
 
-      - name: 固定 .NET SDK
-        shell: bash
-        run: echo '{"sdk":{"version":"10.0.302","rollForward":"disable"}}' > global.json
-
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
       - name: 构建 MaaCore、原生启动器和更新程序，安装运行库与资源
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -78,6 +70,18 @@ jobs:
           fileName: "*win-x86_64*.zip"
           extract: true
           out-file-path: MaaFramework-temp
+
+      # 和上游 ci.yml 一样：原生部分构建完再装 .NET 并还原，否则 CMake 会先碰到未还原的 WPF 工程。
+      - name: 固定 .NET SDK
+        shell: bash
+        run: echo '{"sdk":{"version":"10.0.302","rollForward":"disable"}}' > global.json
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: 还原 WPF 依赖
+        run: dotnet restore src/MaaWpfGui/MaaWpfGui.csproj -r win-x64 -p:Platform=x64
 
       - name: 发布自包含的 WPF 桌面版
         run: |
