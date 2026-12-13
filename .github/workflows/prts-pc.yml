@@ -54,10 +54,22 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/maadeps-download.py x64-windows
 
+      # CMake 会顺带用 MSBuild 编 WPF 工程（BUILD_WPF_GUI 默认开，Updater 和启动器也靠它），所以先装 .NET 并还原。
+      - name: 固定 .NET SDK
+        shell: bash
+        run: echo '{"sdk":{"version":"10.0.302","rollForward":"disable"}}' > global.json
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: 还原 WPF 依赖
+        run: dotnet restore src/MaaWpfGui/MaaWpfGui.csproj -r win-x64 -p:Platform=x64
+
       - name: 构建 MaaCore、原生启动器和更新程序，安装运行库与资源
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          cmake -B build --preset windows-publish-x64 "-DMAA_HASH_VERSION=$env:CORE_VERSION" -DBUILD_WPF_GUI=OFF
+          cmake -B build --preset windows-publish-x64 "-DMAA_HASH_VERSION=$env:CORE_VERSION"
           cmake --build --preset windows-publish-x64 --parallel $env:NUMBER_OF_PROCESSORS
           cmake --build build --target MAA.Updater --config RelWithDebInfo --parallel $env:NUMBER_OF_PROCESSORS
           cmake --install build --config RelWithDebInfo
@@ -70,18 +82,6 @@ jobs:
           fileName: "*win-x86_64*.zip"
           extract: true
           out-file-path: MaaFramework-temp
-
-      # WPF 不经 CMake 构建（BUILD_WPF_GUI=OFF），由下面的 dotnet publish 单独发布。
-      - name: 固定 .NET SDK
-        shell: bash
-        run: echo '{"sdk":{"version":"10.0.302","rollForward":"disable"}}' > global.json
-
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
-      - name: 还原 WPF 依赖
-        run: dotnet restore src/MaaWpfGui/MaaWpfGui.csproj -r win-x64 -p:Platform=x64
 
       - name: 发布自包含的 WPF 桌面版
         run: |
