@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
 
+    <system:String x:Key="About.Edition">PC 接続専用の MAA 非公式改変版です。問題は MAA 公式ではなく、この版の開発者に報告してください。</system:String>
     <system:String x:Key="About.Github">ソースコード: GitHub</system:String>
     <system:String x:Key="About.QqChannel">QQチャンネル</system:String>
     <system:String x:Key="About.QqGroup">QQグループ</system:String>
@@ -1313,7 +1314,7 @@ DEBUGディレクトリに保存される画像には数量制限があり、超
     <system:String x:Key="Guide.Done">完了</system:String>
     <system:String x:Key="Guide.GearContextMenu.Tip">歯車アイコンを右クリックでその他の操作 ↓</system:String>
     <system:String x:Key="Guide.GenerateReport">｢{key=Settings.Title} - {key=Settings.IssueReport.Title} - {key=Error.GenerateSupportPayload}｣ を使用してエラーレポートを生成し、青い ｢{key=Error.Issue}｣ リンクをクリックしてフィードバックを送信してください。</system:String>
-    <system:String x:Key="Guide.GitHubIssue.Description">MAA Team は、Issue テンプレートの仕様に従って GitHub プラットフォームを通じてユーザーから提出されたフィードバックのみを受け付け、すべてのフィードバックの処理に関する決定権を留保します。</system:String>
+    <system:String x:Key="Guide.GitHubIssue.Description">PC 接続専用の MAA 非公式改変版です。問題は MAA 公式ではなく、この版の開発者に報告してください。</system:String>
     <system:String x:Key="Guide.GitHubIssue.Title">⚠️ フィードバックガイドライン</system:String>
     <system:String x:Key="Guide.HoverActionButtons">タスクにマウスを乗せるとコピー/名前変更/削除</system:String>
     <system:String x:Key="Guide.IssueReport.Subtitle">🔧 問題が発生した場合</system:String>
@@ -1930,11 +1931,10 @@ MAA は非インストール型のアプリケーションであり、レジス�
     <system:String x:Key="Settings.TransitionSpeed.Normal">標準</system:String>
     <system:String x:Key="Settings.Ui.Title">UI設定</system:String>
     <system:String x:Key="Settings.Update.AlreadyLatest">最新版をインストール済みです~</system:String>
-    <system:String x:Key="Settings.Update.AutoCheck">定期的な更新チェック</system:String>
+    <system:String x:Key="Settings.Update.AutoCheck">定期的にリソース更新を確認</system:String>
     <system:String x:Key="Settings.Update.AutoCheck.Tip">ゲーム内 00:00 / 18:00（サーバー現地時間 04:00 / 22:00）</system:String>
-    <system:String x:Key="Settings.Update.AutoDownload">自動アップデート</system:String>
-    <system:String x:Key="Settings.Update.AutoDownload.Tip" xml:space="preserve">オフの場合、更新の検出時（手動で ｢{key=Settings.Update.CheckNow}｣ を実行した場合を含む）に自動ダウンロードは行われず、ダウンロードリンク付きのシステム通知のみが表示されます。リンク先から更新パッケージをダウンロードし、MAA にドラッグして手動更新できます。
-システム通知が無効な場合はアプリ内通知に切り替わりますが、アプリ内通知には操作可能なダウンロードボタンは提供されません。</system:String>
+    <system:String x:Key="Settings.Update.AutoDownload">リソース更新を自動取得</system:String>
+    <system:String x:Key="Settings.Update.AutoDownload.Tip">オフの場合は通知のみです。手動でリソースを更新できます。</system:String>
     <system:String x:Key="Settings.Update.AutoInstall">自動インストール更新</system:String>
     <system:String x:Key="Settings.Update.AutoInstall.Tip">新しいバージョンが見つかっても確認ダイアログを表示せず、タスクの空き時間に自動的にアップデートして MAA を再起動します</system:String>
     <system:String x:Key="Settings.Update.BuildDateTime">ビルド日付</system:String>
@@ -1960,7 +1960,7 @@ MAA は非インストール型のアプリケーションであり、レジス�
     <system:String x:Key="Settings.Update.LocalResourcePackageTooOld">リソースパッケージのバージョン（{0}）は現在のバージョン（{1}）と同じか古いため、インポートをスキップしました。</system:String>
     <system:String x:Key="Settings.Update.MaaVersion">Software バージョン</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.Cdk">{key=Settings.Update.Source.MirrorChyan} CDK</system:String>
-    <system:String x:Key="Settings.Update.MirrorChyan.Cdk.Tip" xml:space="preserve">{key=Settings.Update.Source.MirrorChyan} CDK を入力すると、ソフトウェアとリソースの自動更新が有効になり、ダウンロードは高速 CDN が優先され、より安定かつ高速になります。</system:String>
+    <system:String x:Key="Settings.Update.MirrorChyan.Cdk.Tip">CDK を入力して MirrorChyan でリソースを更新します。</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.CdkRemainingDays">CDK の有効期限は残り {0} 日です。</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.Checking">CDK を検証中……</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.ExpirationUnknown">CDK の有効期限を取得できませんでした。</system:String>
@@ -1988,25 +1988,8 @@ MAA は非インストール型のアプリケーションであり、レジス�
     <system:String x:Key="Settings.Update.Source">更新ソース</system:String>
     <system:String x:Key="Settings.Update.Source.Global">グローバルソース</system:String>
     <system:String x:Key="Settings.Update.Source.MirrorChyan">MirrorChyan</system:String>
-    <system:String x:Key="Settings.Update.Source.Tip" xml:space="preserve">
-🌏 {key=Settings.Update.Source.Global}を使用：
-    • 検証済みの GitHub Token がない場合、{key=Settings.Update.CheckNow}は MAA Team が更新を確認し、GitHub から更新パッケージをダウンロードします。{key=Settings.Update.ResourceUpdate}は {key=Settings.Update.Source.MirrorChyan} が無料で更新を確認し、設定の ｢{key=Settings.Update.ResourceUpdate}｣ をクリックすると GitHub から手動でダウンロードできます
-    • GitHub Token を入力して検証に成功すると、ソフトウェアとリソースの更新確認とダウンロードは、どちらも GitHub が提供します。
-
-🔑 {key=Settings.Update.Source.MirrorChyan}を使用：
-    • CDK を入力すると、ソフトウェアとリソースの自動更新が有効になります
-    • 高速 CDN を通じて {key=Settings.Update.Source.MirrorChyan} から優先的にダウンロード、より安定かつ高速
-
-📦 手動更新：
-    • {key=Settings.Update.CheckNow}：完全パッケージまたは OTA 更新パッケージをダウンロードしてアプリにドラッグすると、自動で解凍し古いファイルを整理します
-    • {key=Settings.Update.ResourceUpdate}：リソースパックをダウンロードし、resource フォルダに上書きしてください。増分データのため、元のフォルダを削除しないでください
-
-📄 更新内容：
-    • {key=Settings.Update.CheckNow}：UI や機能のアップデートを含みます。すべての画面変更や新機能は{key=Settings.Update.CheckNow}経由で提供されます
-    • {key=Settings.Update.ResourceUpdate}：自動戦闘用の新ステージ、ドロップ認識用アイコン、公募タグなどの素材データを含みます
-    • ナビホットパッチ：自動でトリガーされ、ホーム画面のヒントやイベントステージ入口を更新します。成功すると右上に ｢{key=VersionUpdate.Api.UpdateSuccess}｣ と表示されます
-</system:String>
-    <system:String x:Key="Settings.Update.StartupCheck">起動時の更新チェック</system:String>
+    <system:String x:Key="Settings.Update.Source.Tip">この配信元はゲームリソース専用です。接続版の更新はタイトルバーで通知し、自動インストールしません。</system:String>
+    <system:String x:Key="Settings.Update.StartupCheck">起動時にリソース更新を確認</system:String>
     <system:String x:Key="Settings.Update.Title">アップデート設定</system:String>
     <system:String x:Key="Settings.Update.UiVersion">UI バージョン</system:String>
     <system:String x:Key="TaskQueue.AdbReplacementTips">タスクが応答なしになる場合は、｢{key=Settings.Title} - {key=Settings.Connection.Title} - {key=Connection.ForcedReplaceAdb}｣、もしくは ADB Input タッチモード をチェックしてください（お勧めしない）。</system:String>
@@ -2618,10 +2601,13 @@ MAA はカスタム編成から各ランク 2 人ずつ★6 オペレーター�
     <system:String x:Key="VersionUpdate.Api.UpdateFailed">ホットアップデートデータの取得に失敗しました</system:String>
     <system:String x:Key="VersionUpdate.Api.UpdateSuccess">ホットアップデートデータの取得に成功しました</system:String>
     <system:String x:Key="VersionUpdate.CheckNetworking">ネットワークの接続状況とプロクシの設定を確認してください。</system:String>
-    <system:String x:Key="VersionUpdate.DelegatedFailure.Detected">前回の自動更新に失敗したため、現在のインストールが不完全な可能性があり、今回の起動ではリソースの読み込みをスキップしました。次のダイアログで修復方法を選択してください。\n\n失敗理由：{0}</system:String>
+    <system:String x:Key="VersionUpdate.DelegatedFailure.Detected">前回の更新が失敗しました。この接続版を再展開してください。理由：{0}</system:String>
     <system:String x:Key="VersionUpdate.DelegatedFailure.ReasonFileLocked">更新中のファイル移動に失敗しました。セキュリティソフトによるスキャン・ブロック・ロック、または他のプログラムによる占有が考えられます。セキュリティソフトが原因の場合は、{key=VersionUpdate.SecurityWhitelist.Tip} PC を再起動してからもう一度試すこともできます。</system:String>
     <system:String x:Key="VersionUpdate.DelegatedFailure.ReasonPackageError">更新パッケージまたはその展開ファイルが破損・不完全な可能性があります。</system:String>
     <system:String x:Key="VersionUpdate.DelegatedFailure.ReasonUnknown">原因は不明です。詳細は debug フォルダーの gui.log を確認してください。</system:String>
+    <system:String x:Key="VersionUpdate.Edition.New">接続版 {0} を見る</system:String>
+    <system:String x:Key="VersionUpdate.Edition.Open">リリース情報をブラウザで開く</system:String>
+    <system:String x:Key="VersionUpdate.Edition.Retiring">公式 MAA に移行してください</system:String>
     <system:String x:Key="VersionUpdate.FullPackageUpgrade.Tip">完全パッケージをダウンロードし、既存のフォルダーを上書きせずに新しいフォルダーに解凍してください。\n設定とログを保持するには、元の config、data、および debug フォルダーを新しいフォルダーにコピーしてください。</system:String>
     <system:String x:Key="VersionUpdate.GameResource.Failed">ゲームリソースの更新に失敗しました。後でもう一度お試しください。</system:String>
     <system:String x:Key="VersionUpdate.GameResource.Preparing">索引の作成中</system:String>
@@ -2629,7 +2615,7 @@ MAA はカスタム編成から各ランク 2 人ずつ★6 オペレーター�
     <system:String x:Key="VersionUpdate.GameResource.Updating">ゲームリソースが更新中です。</system:String>
     <system:String x:Key="VersionUpdate.GameResource.UpdatingMirrorChyan">｢{key=Settings.Update.Source.MirrorChyan}｣ からリソース {0} を更新しています...</system:String>
     <system:String x:Key="VersionUpdate.GetReleaseNoteFailed">リリースノートの取得に失敗しました。</system:String>
-    <system:String x:Key="VersionUpdate.IntegrityCheck.Description">{0} 個のインストールファイルが欠落していることが検出されました（{1}）。一部の機能が使用できない可能性があります。ファイルがセキュリティソフトによってブロックまたは削除されたか、手動で削除された可能性があります。セキュリティソフトが原因の場合は、その隔離領域を確認してファイルを復元し、{key=VersionUpdate.SecurityWhitelist.Tip}\n\n以下の説明に従って手動で再インストールすることもできます：\n\n{key=VersionUpdate.FullPackageUpgrade.Tip}</system:String>
+    <system:String x:Key="VersionUpdate.IntegrityCheck.Description">ファイルが {0} 個不足しています（{1}）。この接続版を再展開してください。</system:String>
     <system:String x:Key="VersionUpdate.IntegrityCheck.Title">インストールファイルの欠落</system:String>
     <system:String x:Key="VersionUpdate.IntegrityRepair.Canceled">自動修復をキャンセルしました。次回起動時に再度通知されます。</system:String>
     <system:String x:Key="VersionUpdate.IntegrityRepair.Downloading">インストールを修復するため、完全パッケージをダウンロードしています…</system:String>
@@ -2639,7 +2625,7 @@ MAA はカスタム編成から各ランク 2 人ずつ★6 オペレーター�
     <system:String x:Key="VersionUpdate.IntegrityRepair.Yes">自動修復（完全パッケージをダウンロードし、再起動後に復元）</system:String>
     <system:String x:Key="VersionUpdate.LocalUpdatePackageImported.Description">利用可能なローカル更新パッケージを検出しました。今すぐ MAA を更新しますか？（プロセスを再起動します）</system:String>
     <system:String x:Key="VersionUpdate.LocalUpdatePackageImported.Title">ローカル更新パッケージの準備ができました</system:String>
-    <system:String x:Key="VersionUpdate.LocalUpdatePackageUnsupported">圧縮ファイルを認識できません: {0}\n現在のアーキテクチャ向けのフルパッケージ、または現在のバージョンからより新しいバージョンへの OTA パッケージのみインポートできます。\n現在のバージョン: {1}\n現在のアーキテクチャ: {2}\n対応するファイル名の例: MAA-vTARGET_VERSION-win-{2}.zip\nまたは MAAComponent-OTA-{1}_vTARGET_VERSION-win-{2}.zip</system:String>
+    <system:String x:Key="VersionUpdate.LocalUpdatePackageUnsupported">{0} をインポートできません。MaaResource パッケージのみ対応しています。</system:String>
     <system:String x:Key="VersionUpdate.LowVersion">バージョンの更新が必要</system:String>
     <system:String x:Key="VersionUpdate.MinimumRequirements" xml:space="preserve">最低バージョン要件: </system:String>
     <system:String x:Key="VersionUpdate.MirrorChyan.BuildingOta">MirrorChyan がこのバージョンの OTA 増分アップデートをビルド中です。約 10 秒後に自動的に再試行します</system:String>
@@ -2696,7 +2682,7 @@ D:\
     <system:String x:Key="VersionUpdate.PendingFullUpdate.Title">フルパッケージ更新には手動確認が必要です</system:String>
     <system:String x:Key="VersionUpdate.PendingFullUpdate.Yes">バックアップ済みです。更新を続行します</system:String>
     <system:String x:Key="VersionUpdate.RateLimited">更新リクエストがレート制限されています。しばらくしてから再試行してください。</system:String>
-    <system:String x:Key="VersionUpdate.ResourceBroken">リソースファイルが破損しています。自動修復（完全なパッケージの再ダウンロード）を試すか、今はそのまま続けて、後でローカルの完全パッケージをドラッグして更新してください。\n\n{key=VersionUpdate.FullPackageUpgrade.Tip}</system:String>
+    <system:String x:Key="VersionUpdate.ResourceBroken">リソースを読み込めません。この接続版を再展開してください。</system:String>
     <system:String x:Key="VersionUpdate.ResourceVersion">リソースバーション</system:String>
     <system:String x:Key="VersionUpdate.SecurityWhitelist.Tip">MAA のフォルダーを当該ソフトの許可リストに追加してから、もう一度お試しください。</system:String>
     <system:String x:Key="VersionUpdate.Title">バージョン情報</system:String>

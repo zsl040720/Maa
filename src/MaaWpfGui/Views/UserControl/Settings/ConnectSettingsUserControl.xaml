@@ -72,8 +72,9 @@
                 hc:TitleElement.Title="{DynamicResource Connection.Config}"
                 hc:TitleElement.TitlePlacement="Left"
                 DisplayMemberPath="Display"
+                IsEnabled="False"
                 ItemsSource="{Binding ConnectConfigList}"
-                SelectedValue="{Binding ConnectConfig}"
+                SelectedValue="{Binding ConnectConfig, Mode=OneWay}"
                 SelectedValuePath="Value" />
             <StackPanel
                 Grid.Row="0"

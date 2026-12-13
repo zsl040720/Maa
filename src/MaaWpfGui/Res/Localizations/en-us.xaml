@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
 
+    <system:String x:Key="About.Edition">An unofficial build of MAA for PC connections only. Report issues to us, not to the official MAA project.</system:String>
     <system:String x:Key="About.Github">GitHub</system:String>
     <system:String x:Key="About.QqChannel">QQ channel</system:String>
     <system:String x:Key="About.QqGroup">QQ group</system:String>
@@ -1310,7 +1311,7 @@ Cache files (such as maps, operator avatars, etc.) need to be regenerated after 
     <system:String x:Key="Guide.Done">Done</system:String>
     <system:String x:Key="Guide.GearContextMenu.Tip">Right-click the gear icon for more options ↓</system:String>
     <system:String x:Key="Guide.GenerateReport">Please use "{key=Settings.Title} - {key=Settings.IssueReport.Title} - {key=Error.GenerateSupportPayload}" to generate an error report, and click the blue "{key=Error.Issue}" link to submit feedback.</system:String>
-    <system:String x:Key="Guide.GitHubIssue.Description">MAA Team only accepts feedback submitted by users through GitHub platform following the Issue template specifications, and reserves the right to decide on all feedback.</system:String>
+    <system:String x:Key="Guide.GitHubIssue.Description">An unofficial build of MAA for PC connections only. Report issues to us, not to the official MAA project.</system:String>
     <system:String x:Key="Guide.GitHubIssue.Title">⚠️ Feedback Guidelines</system:String>
     <system:String x:Key="Guide.HoverActionButtons">Move the mouse over a task to copy, rename or delete it</system:String>
     <system:String x:Key="Guide.IssueReport.Subtitle">🔧 When You Encounter Problems</system:String>
@@ -1927,11 +1928,10 @@ If you choose ｢{key=Common.ManualRestart}｣ and start MAA manually later, ｢
     <system:String x:Key="Settings.TransitionSpeed.Normal">Normal</system:String>
     <system:String x:Key="Settings.Ui.Title">GUI</system:String>
     <system:String x:Key="Settings.Update.AlreadyLatest">The latest version has already been installed</system:String>
-    <system:String x:Key="Settings.Update.AutoCheck">Scheduled Update Check</system:String>
+    <system:String x:Key="Settings.Update.AutoCheck">Check resources on schedule</system:String>
     <system:String x:Key="Settings.Update.AutoCheck.Tip">In-game 00:00 / 18:00 (Server local time 04:00 / 22:00)</system:String>
-    <system:String x:Key="Settings.Update.AutoDownload">Auto Download Update</system:String>
-    <system:String x:Key="Settings.Update.AutoDownload.Tip" xml:space="preserve">When disabled, detected updates (including manually triggered ｢{key=Settings.Update.CheckNow}｣) will no longer download automatically. Instead, a system notification with a download link will be shown, allowing you to download the package and drag it into MAA manually.
-If system notifications are turned off, an in-app notification will be used instead, though it does not provide an interactive download button.</system:String>
+    <system:String x:Key="Settings.Update.AutoDownload">Auto-download resources</system:String>
+    <system:String x:Key="Settings.Update.AutoDownload.Tip">When off, only notify about resources. Manual resource updates remain available.</system:String>
     <system:String x:Key="Settings.Update.AutoInstall">Auto Install Update</system:String>
     <system:String x:Key="Settings.Update.AutoInstall.Tip">No longer shows a confirmation dialog when a new version is detected; MAA will update and restart automatically when tasks are idle</system:String>
     <system:String x:Key="Settings.Update.BuildDateTime">Build Date</system:String>
@@ -1957,7 +1957,7 @@ A read-only token is recommended; no other permissions are required.</system:Str
     <system:String x:Key="Settings.Update.LocalResourcePackageTooOld">Resource package version ({0}) is not newer than the current version ({1}). Import skipped.</system:String>
     <system:String x:Key="Settings.Update.MaaVersion">Software Version</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.Cdk">{key=Settings.Update.Source.MirrorChyan} CDK</system:String>
-    <system:String x:Key="Settings.Update.MirrorChyan.Cdk.Tip" xml:space="preserve">After entering a {key=Settings.Update.Source.MirrorChyan} CDK, automatic updates for both software and resources are enabled, with downloads prioritized via the high-speed CDN for greater stability and speed.</system:String>
+    <system:String x:Key="Settings.Update.MirrorChyan.Cdk.Tip">Enter a CDK to update resources with MirrorChyan.</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.CdkRemainingDays">CDK expires in {0} days.</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.Checking">Validating CDK…</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.ExpirationUnknown">CDK expiration date is unavailable.</system:String>
@@ -1985,25 +1985,8 @@ Are you sure you want to disable the update progress window?</system:String>
     <system:String x:Key="Settings.Update.Source">Update Source</system:String>
     <system:String x:Key="Settings.Update.Source.Global">Global Source</system:String>
     <system:String x:Key="Settings.Update.Source.MirrorChyan">MirrorChyan</system:String>
-    <system:String x:Key="Settings.Update.Source.Tip" xml:space="preserve">
-🌏 Using {key=Settings.Update.Source.Global}:
-    • Without a validated GitHub Token, {key=Settings.Update.CheckNow} checks are provided by the MAA Team, with update packages downloaded from GitHub; {key=Settings.Update.ResourceUpdate} checks are provided free by {key=Settings.Update.Source.MirrorChyan}, and you can click "{key=Settings.Update.ResourceUpdate}" in Settings to download from GitHub manually
-    • After entering and validating a GitHub Token, both software and resource update checks and downloads are provided by GitHub.
-
-🔑 Using {key=Settings.Update.Source.MirrorChyan}:
-    • After entering a CDK, automatic updates for both software and resources are enabled
-    • Downloads are prioritized via the high-speed {key=Settings.Update.Source.MirrorChyan} CDN for greater stability and speed
-
-📦 Manual Update:
-    • {key=Settings.Update.CheckNow}: Download a full package or OTA update package and drag it into the app. The app will automatically extract it and clean up old files
-    • {key=Settings.Update.ResourceUpdate}: Download the resource package and overwrite the `resource` folder. The package is incremental; do not delete the original folder, or errors may occur
-
-📄 Update Notes:
-    • {key=Settings.Update.CheckNow}: Includes UI and feature updates. All interface changes and new features are delivered via {key=Settings.Update.CheckNow}
-    • {key=Settings.Update.ResourceUpdate}: Includes new stage maps for Auto Battle, drop item icons for recognition, recruitment tags for operator recognition, and other resource data
-    • Navigation Hotfix: Triggered automatically to update main screen prompts and event stage entries. A success message “{key=VersionUpdate.Api.UpdateSuccess}” will appear in the top right corner
-</system:String>
-    <system:String x:Key="Settings.Update.StartupCheck">Startup Update Check</system:String>
+    <system:String x:Key="Settings.Update.Source.Tip">This source only updates game resources. New PC editions appear in the title bar and are never installed automatically.</system:String>
+    <system:String x:Key="Settings.Update.StartupCheck">Check resources at startup</system:String>
     <system:String x:Key="Settings.Update.Title">Update</system:String>
     <system:String x:Key="Settings.Update.UiVersion">UI Version</system:String>
     <system:String x:Key="TaskQueue.AdbReplacementTips">If nothing happens or appears stuck, please go to ｢{key=Settings.Title} - {key=Settings.Connection.Title} - {key=Connection.ForcedReplaceAdb}｣, or turn on ADB Input (Deprecated).</system:String>
@@ -2617,10 +2600,13 @@ Leaves the run alone and quickly clears rounds for level rewards</system:String>
     <system:String x:Key="VersionUpdate.Api.UpdateFailed">Hot update data retrieval failed</system:String>
     <system:String x:Key="VersionUpdate.Api.UpdateSuccess">Hot update data retrieval successful</system:String>
     <system:String x:Key="VersionUpdate.CheckNetworking">Please check your network connection or proxy.</system:String>
-    <system:String x:Key="VersionUpdate.DelegatedFailure.Detected">The last automatic update failed and the current installation may be incomplete, so resource loading was skipped for this launch. Please choose how to proceed in the next dialog.\n\nFailure reason: {0}</system:String>
+    <system:String x:Key="VersionUpdate.DelegatedFailure.Detected">The last software update failed. Extract this PC edition again. Reason: {0}</system:String>
     <system:String x:Key="VersionUpdate.DelegatedFailure.ReasonFileLocked">Moving files failed during the update. The files may have been scanned, blocked, or locked by security software, or held by another program. If security software is the cause, {key=VersionUpdate.SecurityWhitelist.Tip} Restarting your computer may also help.</system:String>
     <system:String x:Key="VersionUpdate.DelegatedFailure.ReasonPackageError">The update package or its extracted files may be corrupted or incomplete.</system:String>
     <system:String x:Key="VersionUpdate.DelegatedFailure.ReasonUnknown">Unknown reason. See gui.log in the debug folder for details.</system:String>
+    <system:String x:Key="VersionUpdate.Edition.New">View PC edition {0}</system:String>
+    <system:String x:Key="VersionUpdate.Edition.Open">Open release notes in the browser</system:String>
+    <system:String x:Key="VersionUpdate.Edition.Retiring">Switch to official MAA</system:String>
     <system:String x:Key="VersionUpdate.FullPackageUpgrade.Tip">Please download the full package and extract it into a new folder. Do not overwrite the existing installation folder.\nYou may copy the original config, data, and debug folders into the new folder to retain your existing settings and logs.</system:String>
     <system:String x:Key="VersionUpdate.GameResource.Failed">Game resources update failed, please try again later.</system:String>
     <system:String x:Key="VersionUpdate.GameResource.Preparing">Indexing in progress</system:String>
@@ -2628,7 +2614,7 @@ Leaves the run alone and quickly clears rounds for level rewards</system:String>
     <system:String x:Key="VersionUpdate.GameResource.Updating">Game resources are being updated.</system:String>
     <system:String x:Key="VersionUpdate.GameResource.UpdatingMirrorChyan">Updating resource {0} from ｢{key=Settings.Update.Source.MirrorChyan}｣...</system:String>
     <system:String x:Key="VersionUpdate.GetReleaseNoteFailed">Failed to get release note.</system:String>
-    <system:String x:Key="VersionUpdate.IntegrityCheck.Description">{0} installation file(s) are missing ({1}), and some features may not work. The files may have been blocked or removed by security software, or deleted manually. If security software caused this, please check its quarantine area, restore the files, and {key=VersionUpdate.SecurityWhitelist.Tip}\n\nYou can also reinstall manually as described below:\n\n{key=VersionUpdate.FullPackageUpgrade.Tip}</system:String>
+    <system:String x:Key="VersionUpdate.IntegrityCheck.Description">Missing {0} files ({1}). Extract this PC edition again.</system:String>
     <system:String x:Key="VersionUpdate.IntegrityCheck.Title">Missing installation files</system:String>
     <system:String x:Key="VersionUpdate.IntegrityRepair.Canceled">Automatic repair canceled. You will be reminded again on the next startup.</system:String>
     <system:String x:Key="VersionUpdate.IntegrityRepair.Downloading">Downloading the full package to repair the installation…</system:String>
@@ -2638,7 +2624,7 @@ Leaves the run alone and quickly clears rounds for level rewards</system:String>
     <system:String x:Key="VersionUpdate.IntegrityRepair.Yes">Repair automatically (download the full package and restore after restart)</system:String>
     <system:String x:Key="VersionUpdate.LocalUpdatePackageImported.Description">A compatible local update package was detected. Update MAA now? (Restart required)</system:String>
     <system:String x:Key="VersionUpdate.LocalUpdatePackageImported.Title">Local update package ready</system:String>
-    <system:String x:Key="VersionUpdate.LocalUpdatePackageUnsupported">Cannot recognize archive: {0}\nOnly full packages for the current architecture, or OTA packages from the current version to a newer version, can be imported.\nCurrent version: {1}\nCurrent architecture: {2}\nSupported filename examples: MAA-vTARGET_VERSION-win-{2}.zip\nor MAAComponent-OTA-{1}_vTARGET_VERSION-win-{2}.zip</system:String>
+    <system:String x:Key="VersionUpdate.LocalUpdatePackageUnsupported">Cannot import {0}. Only MaaResource packages are supported.</system:String>
     <system:String x:Key="VersionUpdate.LowVersion">Old Version, Update required</system:String>
     <system:String x:Key="VersionUpdate.MinimumRequirements" xml:space="preserve">Minimum Requirements:&#160;</system:String>
     <system:String x:Key="VersionUpdate.MirrorChyan.BuildingOta">MirrorChyan is building the OTA incremental update for this version, will automatically retry in 10 seconds</system:String>
@@ -2695,7 +2681,7 @@ Continue only after you have verified the directory layout and finished a manual
     <system:String x:Key="VersionUpdate.PendingFullUpdate.Title">Manual confirmation required for full-package update</system:String>
     <system:String x:Key="VersionUpdate.PendingFullUpdate.Yes">I backed it up, continue update</system:String>
     <system:String x:Key="VersionUpdate.RateLimited">Update requests are rate limited. Please try again later.</system:String>
-    <system:String x:Key="VersionUpdate.ResourceBroken">The resources are damaged. Try auto repair (download the full package again), or continue for now and update later by dragging in a local full package.\n\n{key=VersionUpdate.FullPackageUpgrade.Tip}</system:String>
+    <system:String x:Key="VersionUpdate.ResourceBroken">Cannot load game resources. Extract this PC edition again.</system:String>
     <system:String x:Key="VersionUpdate.ResourceVersion">Resource Version</system:String>
     <system:String x:Key="VersionUpdate.SecurityWhitelist.Tip">add the MAA installation folder to that software's allowlist before trying again.</system:String>
     <system:String x:Key="VersionUpdate.Title">Version Information</system:String>

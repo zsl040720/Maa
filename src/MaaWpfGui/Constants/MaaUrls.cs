@@ -31,7 +31,7 @@ public static class MaaUrls
 
     public const string ResourceRepository = "https://github.com/MaaAssistantArknights/MaaResource";
 
-    public const string GitHubIssues = "https://github.com/MaaAssistantArknights/MaaAssistantArknights/issues";
+    public const string GitHubIssues = "https://github.com/zsl040720/Maa/issues";
 
     // 用户协议全文（与官网页脚链接一致）
     public const string UserAgreement = "https://github.com/MaaAssistantArknights/MaaAssistantArknights/blob/dev-v2/terms-of-service.md";
@@ -89,11 +89,7 @@ public static class MaaUrls
     // 远程控制协议文档
     public static readonly string RemoteControlDocument = $"{MaaDocs}/{Language}/protocol/remote-control-schema.html";
 
-    public static string NewIssueUri => Language switch {
-        "zh-cn" => $"{GitHubIssues}/new?assignees=&labels=bug&template=cn-bug-report.yaml",
-        "zh-tw" => $"{GitHubIssues}/new?assignees=&labels=bug&template=cn-bug-report.yaml",
-        _ => $"{GitHubIssues}/new?assignees=&labels=bug&template=en-bug-report.yaml",
-    };
+    public const string NewIssueUri = GitHubIssues + "/new";
 
     // 资源更新更新源
     public const string GithubResourceUpdate = "https://github.com/MaaAssistantArknights/MaaResource/archive/refs/heads/main.zip";
