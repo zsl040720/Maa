@@ -83,16 +83,13 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <controls:TextBlock
+                    <Button
                         Grid.Row="0"
-                        Margin="10,0,-5,0"
-                        HorizontalAlignment="Left"
-                        IsHitTestVisible="True"
-                        MouseLeftButtonDown="{s:Action ManualUpdate,
-                                                       Target={x:Static ui_vms:SettingsViewModel.VersionUpdateSettings}}"
-                        Style="{StaticResource RainbowTextBlockStyle}"
-                        Text="{Binding WindowVersionUpdateInfo}"
-                        ToolTip="{DynamicResource VersionUpdate.WindowUpdateInfo.Tip}"
+                        Margin="8,0,0,0"
+                        Padding="6,1"
+                        Command="{s:Action OpenEditionRelease}"
+                        Content="{Binding WindowVersionUpdateInfo}"
+                        ToolTip="{DynamicResource VersionUpdate.Edition.Open}"
                         Visibility="{c:Binding 'WindowVersionUpdateInfo.Length > 0'}" />
                     <controls:TextBlock
                         Grid.Row="1"

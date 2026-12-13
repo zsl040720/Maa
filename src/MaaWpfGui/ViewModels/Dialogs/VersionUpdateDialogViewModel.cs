@@ -646,6 +646,11 @@ public partial class VersionUpdateDialogViewModel : Screen
     /// <returns>操作成功返回 <see langword="true"/>，反之则返回 <see langword="false"/>。</returns>
     public async Task<CheckUpdateRetT> CheckAndDownloadVersionUpdate()
     {
+        if (!PrtsEdition.AppUpdatesEnabled)
+        {
+            return CheckUpdateRetT.NoNeedToUpdate;
+        }
+
         try
         {
             SettingsViewModel.VersionUpdateSettings.IsCheckingForUpdates = true;
@@ -1057,6 +1062,11 @@ public partial class VersionUpdateDialogViewModel : Screen
 
     private async Task<IntegrityRepairResult> RunIntegrityRepairAsync(bool askRestartOnSuccess, bool updateCheckAlreadyOwned)
     {
+        if (!PrtsEdition.AppUpdatesEnabled)
+        {
+            return IntegrityRepairResult.Canceled;
+        }
+
         if (_isIntegrityRepairRunning)
         {
             _logger.Information("Integrity repair already running, deferring to the running flow");

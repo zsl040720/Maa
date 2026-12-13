@@ -2035,16 +2035,7 @@ public class SettingsViewModel : Screen
     {
         var rvm = (RootViewModel)this.Parent;
 
-        var newVersionFoundInfo = VersionUpdateSettings.NewVersionFoundInfo;
         var uiVersion = VersionUpdateSettingsUserControlModel.UiVersion;
-        var startupUpdateCheck = VersionUpdateSettings.StartupUpdateCheck;
-        var isDebug = Instances.VersionUpdateDialogViewModel.IsDebugVersion();
-
-        if (newVersionFoundInfo != uiVersion && !isDebug && !string.IsNullOrEmpty(newVersionFoundInfo) && startupUpdateCheck)
-        {
-            rvm.WindowVersionUpdateInfo = $"{newVersionFoundInfo}".Trim();
-        }
-
         rvm.WindowResourceUpdateInfo = VersionUpdateSettings.NewResourceFoundInfo;
 
         string prefix = ConfigFactory.CurrentConfig.Gui.WindowTitlePrefix;
@@ -2103,7 +2094,7 @@ public class SettingsViewModel : Screen
 
         // 常驻预览标记：防止带参数预览后忘记本进程未加载 Core
         string previewTag = Bootstrapper.IsCoreInitSkipped ? $" ({LocalizationHelper.GetString("Settings.About.UiPreviewMode")})" : string.Empty;
-        rvm.WindowTitle = $"{prefix}MAA{adminTag}{currentConfiguration} - {uiVersionDisplay}{resourceVersionDisplay}{connectConfigName}{connectAddress}{clientName}{previewTag}";
+        rvm.WindowTitle = $"{prefix}{PrtsEdition.Title}{adminTag}{currentConfiguration} - {uiVersionDisplay}{resourceVersionDisplay}{connectConfigName}{connectAddress}{clientName}{previewTag}";
     }
 
     /// <summary>

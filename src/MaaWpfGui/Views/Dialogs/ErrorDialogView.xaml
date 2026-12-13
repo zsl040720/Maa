@@ -245,15 +245,6 @@
                             <Run Text="{DynamicResource Error.FeedbackLinkText}" />
                         </Hyperlink>
                     </controls:TextBlock>
-
-                    <controls:TextBlock x:Name="ErrorQqGroupLink">
-                        <Hyperlink
-                            Name="LinkToJoinQqGroup"
-                            Click="Hyperlink_OnClick"
-                            NavigateUri="{Binding Source={x:Static constants:MaaUrls.QqGroups}}">
-                            <Run Text="{DynamicResource Error.QqGroupLinkText}" />
-                        </Hyperlink>
-                    </controls:TextBlock>
                 </WrapPanel>
             </Grid>
         </Border>
