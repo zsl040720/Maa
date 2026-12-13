@@ -41,6 +41,7 @@ concurrency:
 
 jobs:
   smoke-testing:
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights'
     name: Run Smoke Test
     runs-on: macos-latest
     steps:

@@ -22,6 +22,7 @@ env:
 
 jobs:
   create-tag:
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights'
     name: Create OTA Release Tag in MaaRelease
     runs-on: ubuntu-latest
     steps:

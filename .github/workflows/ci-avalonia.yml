@@ -21,6 +21,7 @@ concurrency:
 
 jobs:
   test:
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights'
     name: .NET Tests (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     strategy:

@@ -30,6 +30,7 @@ permissions:
 
 jobs:
   build:
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights'
     name: Build and Deploy
     runs-on: ubuntu-latest
     timeout-minutes: 20

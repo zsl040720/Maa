@@ -43,6 +43,7 @@ concurrency:
 
 jobs:
   meta:
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights'
     name: Gather Meta Information
     runs-on: ubuntu-latest
     outputs:

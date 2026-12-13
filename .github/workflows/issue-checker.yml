@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   triage:
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights'
     name: Triage Issues and PRs
     runs-on: ubuntu-latest
     steps:

@@ -20,6 +20,7 @@ permissions:
 
 jobs:
   select-tests:
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights'
     name: Select Unit Test Suites
     runs-on: ubuntu-latest
     outputs:
