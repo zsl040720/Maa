@@ -1,0 +1,148 @@
+name: MAA（PRTS-PC 连接版，非官方）
+
+on:
+  push:
+    branches: [prts-pc/connection-edition]
+    tags: ["prts-pc-v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: github.repository == 'zsl040720/Maa' && !github.event.deleted
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 90
+    outputs:
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+          show-progress: false
+
+      - name: 校验发布来源，区分内核版本和连接版版本
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^prts-pc-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]
+            echo "EDITION_VERSION=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
+            git merge-base --is-ancestor HEAD refs/remotes/origin/prts-pc/connection-edition || {
+              echo "::error::标签必须指向 prts-pc/connection-edition 分支上的提交"
+              exit 1
+            }
+            name="$GITHUB_REF_NAME"
+          else
+            name="prts-pc-$(git rev-parse --short HEAD)"
+          fi
+          core=$(git describe --tags --match 'v*' HEAD 2>/dev/null || echo "v0.0.1-$(git rev-parse --short HEAD)")
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "CORE_VERSION=$core" >> "$GITHUB_ENV"
+          echo "PACKAGE=MAA-$name-win-x64.zip" >> "$GITHUB_ENV"
+
+      # 跟随上游 ci.yml 和 release-nightly-ota.yml 的 Windows 完整包。
+      - name: 初始化构建所需子模块
+        shell: bash
+        run: bash ./.github/scripts/sync-optional-submodules.sh --init --depth 1 src/MaaUtils 3rdparty/EmulatorExtras
+
+      - name: 准备 MaaDeps
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/maadeps-download.py x64-windows
+
+      - name: 固定 .NET SDK
+        shell: bash
+        run: echo '{"sdk":{"version":"10.0.302","rollForward":"disable"}}' > global.json
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: 构建 MaaCore、原生启动器和更新程序，安装运行库与资源
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cmake -B build --preset windows-publish-x64 "-DMAA_HASH_VERSION=$env:CORE_VERSION"
+          cmake --build --preset windows-publish-x64 --parallel $env:NUMBER_OF_PROCESSORS
+          cmake --build build --target MAA.Updater --config RelWithDebInfo --parallel $env:NUMBER_OF_PROCESSORS
+          cmake --install build --config RelWithDebInfo
+
+      - name: 获取 MaaFramework 控制组件
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: MaaXYZ/MaaFramework
+          tag: v5.13.0
+          fileName: "*win-x86_64*.zip"
+          extract: true
+          out-file-path: MaaFramework-temp
+
+      - name: 发布自包含的 WPF 桌面版
+        run: |
+          $version = [regex]::Match($env:CORE_VERSION, '\d+(\.\d+){1,3}').Value
+          if (!$version) { $version = '0.0.1' }
+          $props = @("-p:InformationalVersion=$env:CORE_VERSION", "-p:Version=$version", "-p:FileVersion=$version", "-p:AssemblyVersion=$version")
+          if ($env:EDITION_VERSION) { $props += "-p:PrtsEditionVersion=$env:EDITION_VERSION" }
+          dotnet publish src/MaaWpfGui/MaaWpfGui.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true -o install @props
+
+      - name: 整理完整包
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf install/*.pdb install/msvc-debug install/*.h install/*.bak
+          cp MaaFramework-temp/bin/*Win32ControlUnit* install/
+          cp MaaFramework-temp/bin/*AdbControlUnit* install/
+          cp build/bin/RelWithDebInfo/MaaAppHostStub.exe install/MAA.exe
+          cp LICENSE LICENSE.spdx tools/DependencySetup_依赖库安装.bat install/
+
+      - name: 生成文件清单并打包
+        run: |
+          ./tools/GenerateFileList.ps1 -InstallDir install
+          $files = 'MAA.exe','MAA.dll','MaaCore.dll','MAA.Updater.exe','hostfxr.dll','MAA.runtimeconfig.json',
+                   'resource/config.json','resource/tasks/tasks.json','LICENSE','LICENSE.spdx','filelist.txt'
+          foreach ($file in $files) {
+            if (!(Test-Path -LiteralPath "install/$file" -PathType Leaf)) { throw "缺少文件：$file" }
+          }
+          if (!(Test-Path -LiteralPath install/externals -PathType Container)) { throw "缺少运行库目录：externals" }
+          Compress-Archive -Path install/* -DestinationPath $env:PACKAGE
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MAA-PRTS-PC-win-x64
+          path: ${{ env.PACKAGE }}
+          compression-level: 0
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: MAA-PRTS-PC-win-x64
+
+      - name: 核对标签并发布完整包
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_COMMIT: ${{ needs.windows.outputs.commit }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          ref=$(gh api "$repo/git/ref/tags/$GITHUB_REF_NAME" --jq '.object')
+          sha=$(jq -r .sha <<< "$ref")
+          title="MAA（PRTS-PC 连接版，非官方）${GITHUB_REF_NAME#prts-pc-}"
+          if [[ $(jq -r .type <<< "$ref") == tag ]]; then
+            tag=$(gh api "$repo/git/tags/$sha")
+            sha=$(jq -r .object.sha <<< "$tag")
+            jq -r .message <<< "$tag" > notes.md
+          else
+            echo "$title" > notes.md
+          fi
+          [[ "$sha" == "$BUILD_COMMIT" ]] || { echo "::error::发布标签与已构建提交不符"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" "MAA-$GITHUB_REF_NAME-win-x64.zip" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" --notes-file notes.md

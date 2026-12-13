@@ -10,7 +10,7 @@ permissions:
 jobs:
   check_commit_name_in_pr:
     name: Check Commits in PR
-    if: ${{ !github.event.pull_request.merged && github.base_ref != 'master-v2' }}
+    if: ${{ github.repository == 'MaaAssistantArknights/MaaAssistantArknights' && !github.event.pull_request.merged && github.base_ref != 'master-v2' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check commits

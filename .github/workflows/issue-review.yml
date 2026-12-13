@@ -19,7 +19,7 @@ permissions:
 jobs:
   check-then-close-or-fold:
     name: Review and Modify Issues
-    if: github.event_name == 'issues' && github.event.action == 'opened'
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights' && github.event_name == 'issues' && github.event.action == 'opened'
     outputs:
       # 无标签（未使用模板）或复选框检查命中，均视为 blocked
       blocked: ${{ steps.template-check.outputs.result == 'true' || steps.unread-checkbox-check.outputs.result == 'true' }}
@@ -210,7 +210,7 @@ jobs:
     # !cancelled() 使评论/手动触发时上游 skipped 不阻断本 job 评估；
     # 勾选框检查自身 failure 时 opened 不放行，宁可漏一次分析让人工 @ 补跑。
     if: >-
-      !cancelled() && (
+      github.repository == 'MaaAssistantArknights/MaaAssistantArknights' && !cancelled() && (
       (github.event_name == 'issues' && github.event.action == 'opened'
       && needs.check-then-close-or-fold.result == 'success'
       && needs.check-then-close-or-fold.outputs.blocked != 'true')

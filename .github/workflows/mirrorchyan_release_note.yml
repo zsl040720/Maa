@@ -6,6 +6,7 @@ on:
 
 jobs:
   mirrorchyan:
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights'
     name: Upload Release Note to MirrorChyan
     runs-on: macos-latest
 

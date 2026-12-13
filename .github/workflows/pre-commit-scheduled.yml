@@ -8,6 +8,7 @@ on:
 
 jobs:
   pre-commit:
+    if: github.repository == 'MaaAssistantArknights/MaaAssistantArknights'
     name: Run Scheduled Pre-commit Hooks
     runs-on: ubuntu-latest
     steps:

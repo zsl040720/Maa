@@ -123,7 +123,9 @@ jobs:
 
   assign-release-reviewers:
     name: Assign Reviewers to Release PR
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && startsWith(github.event.pull_request.title, 'Release v')
+    if: >-
+      github.repository == 'MaaAssistantArknights/MaaAssistantArknights' &&
+      github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && startsWith(github.event.pull_request.title, 'Release v')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -136,7 +138,9 @@ jobs:
 
   update-submodules:
     name: Update Submodules
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && startsWith(github.event.pull_request.title, 'Release v')
+    if: >-
+      github.repository == 'MaaAssistantArknights/MaaAssistantArknights' &&
+      github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && startsWith(github.event.pull_request.title, 'Release v')
     runs-on: ubuntu-latest
     steps:
       - name: Trigger submodule update workflow
