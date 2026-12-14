@@ -157,7 +157,8 @@ jobs:
           set -euo pipefail
           rel="prts-pc-component-$VER-$EDITION"
           if gh release view "$rel" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "::error::$rel 已存在，未覆盖"; exit 1
+            echo "::error::$rel 已存在，未覆盖。仅补发清单请执行：gh workflow run prts-pc-publish.yml -R $GITHUB_REPOSITORY --ref $GITHUB_REF_NAME -f version=$VER -f edition=$EDITION"
+            exit 1
           fi
           printf '%s\n' \
             "非官方。仅供 PRTS-PC 客户端自动安装：装进玩家的官方 MAA $VER，只替换 MAA.dll（安装前备份原文件，可一键卸载还原）。" \

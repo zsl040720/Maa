@@ -2,6 +2,7 @@ name: PRTS-PC 连接组件发布
 # 推送标签 prts-pc-publish/<官方版本>-<组件版本>（如 prts-pc-publish/v6.23.4-1.0.0）触发。
 # 组件 zip 取自已发布的 Release prts-pc-component-<官方版本>-<组件版本>，不重新构建。
 # 也可以手动或由自动跟版本触发（workflow_dispatch，填官方版本和组件版本）。
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('发布：{0}-{1}', inputs.version, inputs.edition) || github.ref_name }}
 on:
   push:
     tags: ["prts-pc-publish/*"]
@@ -15,6 +16,10 @@ on:
         description: "组件版本，如 1.0.2"
         type: string
         required: true
+      rollback:
+        description: "允许将同一 MAA 版本的连接组件回滚到较低版本"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -84,8 +89,6 @@ jobs:
             || { echo "component.json 与标签不符"; cat component.json; exit 1; }
           echo "size=$(stat -c %s "$FILE")" >> "$GITHUB_OUTPUT"
           echo "sha256=$(sha256sum "$FILE" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          # 备用源用同一个文件名
-          if [ ! -f "dl/$FILE" ]; then gh release upload "$REL" "$FILE" --repo "$REPO"; fi
 
       - name: 取线上清单（先验签）
         run: |
@@ -99,32 +102,33 @@ jobs:
             verify old.json old.json.sig || { echo "线上清单验签失败"; exit 1; }
             echo "沿用服务器上的清单"
           elif [ "$code" = 404 ]; then
-            if gh release download "$MANIFEST_TAG" --repo "$REPO" --pattern 'manifest.json*' --dir gh 2>/dev/null; then
+            # 先查 Release：附件丢失、下载失败或无法访问，都不能当作首次发布。
+            backup=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/repos/$REPO/releases/tags/$MANIFEST_TAG")
+            if [ "$backup" = 200 ]; then
+              gh release download "$MANIFEST_TAG" --repo "$REPO" --pattern 'manifest.json*' --dir gh
               verify gh/manifest.json gh/manifest.json.sig || { echo "GitHub 清单验签失败"; exit 1; }
               cp gh/manifest.json old.json; echo "服务器暂无清单，沿用 GitHub 上的清单"
+            elif [ "$backup" = 404 ]; then
+              echo '{"versions":{}}' > old.json; echo "两源均为 404，首次发布"
             else
-              echo '{"versions":{}}' > old.json; echo "首次发布"
+              echo "::error::GitHub 备用清单查询返回 $backup，停止发布"; exit 1
             fi
           else
             echo "服务器返回 $code"; exit 1
           fi
 
-      - name: 生成并签名清单
+      - name: 生成清单并检查版本
         env:
           VER: ${{ steps.tag.outputs.version }}
           ED: ${{ steps.tag.outputs.edition }}
           FILE: ${{ steps.tag.outputs.file }}
           SIZE: ${{ steps.zip.outputs.size }}
           SHA: ${{ steps.zip.outputs.sha256 }}
-          SIGN_KEY: ${{ secrets.MAA_MANIFEST_SIGN_KEY }}
+          ROLLBACK: ${{ inputs.rollback }}
         run: |
           set -euo pipefail
           cd work
-          old_sha=$(jq -r --arg v "$VER" '.versions[$v].sha256 // empty' old.json)
-          if [ -n "$old_sha" ] && [ "$old_sha" != "$SHA" ]; then
-            old_ed=$(jq -r --arg v "$VER" '.versions[$v].edition // empty' old.json)
-            if [ "$old_ed" = "$ED" ]; then echo "同一组件版本内容不同，拒绝覆盖"; exit 1; fi
-          fi
           latest=$( (jq -r '.versions | keys[]' old.json; echo "$VER") | sort -uV | tail -1)
           jq --arg v "$VER" --arg e "$ED" --arg f "$FILE" --argjson s "$SIZE" --arg h "$SHA" \
              --arg m "$MIN_CLIENT" --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg latest "$latest" \
@@ -133,13 +137,52 @@ jobs:
              versions: ((.versions // {}) + {($v): {file: $f, size: $s, sha256: $h, edition: $e, min_client: $m}}),
              mirrors: $mirrors}
             | .edition = .versions[$latest].edition' old.json > manifest.json
+          python3 - <<'PY'
+          import json, os, re, sys
+
+          def edition(value):
+              if not isinstance(value, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value):
+                  sys.exit("::error::清单中的组件版本格式错误")
+              return tuple(map(int, value.split(".")))
+
+          with open("old.json") as src, open("manifest.json") as dst:
+              old, new = json.load(src)["versions"], json.load(dst)["versions"]
+          ver = os.environ["VER"]
+          if not isinstance(old, dict) or not isinstance(new, dict) or new.keys() != old.keys() | {ver}:
+              sys.exit("::error::新清单的 MAA 版本集合不符，停止发布")
+          if ver in old:
+              prev, target = old[ver], new[ver]
+              before, after = edition(prev["edition"]), edition(target["edition"])
+              if after == before and prev["sha256"] != target["sha256"]:
+                  sys.exit("::error::同一组件版本内容不同，拒绝覆盖")
+              if after < before:
+                  if os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch" or os.getenv("ROLLBACK") != "true":
+                      sys.exit(f"::error::{ver} 拒绝降级 {prev['edition']} → {target['edition']}，请手动触发并指定 rollback=true")
+                  print(f"::warning::{ver} 手动回滚 {prev['edition']} → {target['edition']}")
+          PY
           cat manifest.json
+
+      - name: 签名并核对清单
+        env:
+          SIGN_KEY: ${{ secrets.MAA_MANIFEST_SIGN_KEY }}
+        run: |
+          set -euo pipefail
+          cd work
           umask 077
           printf '%s\n' "$SIGN_KEY" > sign.key
           openssl pkeyutl -sign -inkey sign.key -rawin -in manifest.json -out manifest.sig.bin
           rm -f sign.key
           base64 -w0 manifest.sig.bin > manifest.json.sig
           openssl pkeyutl -verify -pubin -inkey sign.pub -rawin -in manifest.json -sigfile manifest.sig.bin
+
+      - name: 补齐备用源的标准文件名
+        env:
+          REL: ${{ steps.tag.outputs.release }}
+          FILE: ${{ steps.tag.outputs.file }}
+        run: |
+          set -euo pipefail
+          cd work
+          if [ ! -f "dl/$FILE" ]; then gh release upload "$REL" "$FILE" --repo "$REPO"; fi
 
       - name: 上传到服务器
         env:
