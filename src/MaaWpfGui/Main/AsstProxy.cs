@@ -479,6 +479,8 @@ public class AsstProxy
     {
         _callback = CallbackFunction;
         _runningState = RunningState.Instance;
+        var idle = new PlayToolsIdle();
+        _runningState.StateChanged += (_, e) => idle.Changed(e, CurrentPlayToolsConnection);
         _tasksStatus.CollectionChanged += (in NotifyCollectionChangedEventArgs<KeyValuePair<AsstTaskId, (TaskType, TaskStatus)>> args) => {
             if (args.Action == NotifyCollectionChangedAction.Reset)
             {
@@ -1028,6 +1030,10 @@ public class AsstProxy
     private string _connectedAddress = string.Empty;
     private string _lastConnectionError = string.Empty;
     private object? _playToolsConnection;
+
+    private object? CurrentPlayToolsConnection() =>
+        !_destroying && Connected && SettingsViewModel.ConnectSettings.IsPlayToolsConnectConfig
+            ? Volatile.Read(ref _playToolsConnection) : null;
 
     private void OnPlayToolsEnded(object? connection)
     {

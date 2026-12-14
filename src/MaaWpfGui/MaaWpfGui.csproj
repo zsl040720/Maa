@@ -56,7 +56,7 @@
   <!-- Version -->
   <PropertyGroup>
     <ApplicationRevision>0</ApplicationRevision>
-    <PrtsEditionVersion Condition="'$(PrtsEditionVersion)' == ''">1.0.2</PrtsEditionVersion>
+    <PrtsEditionVersion Condition="'$(PrtsEditionVersion)' == ''">1.0.3</PrtsEditionVersion>
     <ApplicationVersion>6.0.0.0</ApplicationVersion>
     <Version>0.0.1</Version>
     <FileVersion>0.0.1</FileVersion>

@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory)][string] $OfficialSha256,
     [Parameter(Mandatory)][string] $PublishDir,
     [Parameter(Mandatory)][string] $OutputDir,
-    [string] $Edition = '1.0.2'
+    [string] $Edition = '1.0.3'
 )
 $ErrorActionPreference = 'Stop'
 if ($MaaVersion -cnotmatch '^v\d+\.\d+\.\d+$' -or $Edition -notmatch '^\d+\.\d+\.\d+$') { throw '版本号不正确' }
