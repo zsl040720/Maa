@@ -1029,6 +1029,7 @@ public class AsstProxy
     private string _connectedAdb = string.Empty;
     private string _connectedAddress = string.Empty;
     private string _lastConnectionError = string.Empty;
+    private readonly System.Threading.Lock _playToolsConnectLock = new();
     private object? _playToolsConnection;
 
     private object? CurrentPlayToolsConnection() =>
@@ -1037,12 +1038,17 @@ public class AsstProxy
 
     private void OnPlayToolsEnded(object? connection)
     {
-        if (_destroying || connection == null || Interlocked.CompareExchange(ref _playToolsConnection, null, connection) != connection)
+        lock (_handleLock)
         {
-            return;
+            if (_destroying || connection == null || connection != _playToolsConnection)
+            {
+                return;
+            }
+
+            Volatile.Write(ref _playToolsConnection, null);
+            Connected = false;
         }
 
-        Connected = false;
         if (!_runningState.GetIdle() && !_runningState.GetStopping() && AsstRunning())
         {
             _ = Instances.TaskQueueViewModel.Stop(playToolsEnded: true);
@@ -3401,25 +3407,57 @@ public class AsstProxy
 
         if (mode == ConnectConfig.PlayTools)
         {
-            // PlayTools 没有 ADB 的 Connected 回调。每次连接直接握手，不额外探测端口。
-            Volatile.Write(ref _playToolsConnection, null);
-            _lastConnectionError = string.Empty;
-            AsstSetInstanceOption(InstanceOptionKey.ClientType, string.Empty);
-            Connected = AsstSetInstanceOption(InstanceOptionKey.TouchMode, TouchMode.MacPlayTools.ToCustomString())
-                && AsstConnect(GetHandle(), string.Empty, address, nameof(ConnectConfig.General));
-            if (Connected)
+            if (TryConnectPlayTools(address))
             {
-                Volatile.Write(ref _playToolsConnection, new object());
-            }
-            else
-            {
-                error = LocalizationHelper.GetString("Connection.PlayTools.CheckSettings");
+                return true;
             }
 
-            return Connected;
+            error = LocalizationHelper.GetString("Connection.PlayTools.CheckSettings");
+            return false;
         }
 
         return AsstAdbConnect(ref error, mode, address);
+    }
+
+    private bool TryConnectPlayTools(string address)
+    {
+        // 串行提交握手结果，防止较早的失败覆盖较晚的成功。等待首帧时不占用句柄锁。
+        lock (_playToolsConnectLock)
+        {
+            // 远控截图也会尝试重连。Core 忙时拒绝连接但保留原 TCP，停止通知仍需原标记。
+            if (AsstRunning())
+            {
+                return false;
+            }
+
+            _lastConnectionError = string.Empty;
+            AsstSetInstanceOption(InstanceOptionKey.ClientType, string.Empty);
+            if (!AsstSetInstanceOption(InstanceOptionKey.TouchMode, TouchMode.MacPlayTools.ToCustomString()))
+            {
+                return false;
+            }
+
+            var connected = AsstConnect(GetHandle(), string.Empty, address, nameof(ConnectConfig.General));
+            if (!connected && AsstRunning())
+            {
+                // 任务可能在上次检查后才启动，Core 仍未替换控制器。
+                return false;
+            }
+
+            lock (_handleLock)
+            {
+                if (_destroying)
+                {
+                    return false;
+                }
+
+                // 空闲时 Core 会先释放原控制器；只有真正握手成功才发布新标记。
+                Volatile.Write(ref _playToolsConnection, connected ? new object() : null);
+                Connected = connected;
+            }
+
+            return connected;
+        }
     }
 
     /// <summary>
