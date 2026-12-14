@@ -860,13 +860,29 @@ public class AsstProxy
 
     private static void ShowResourceBrokenPrompt()
     {
-        MessageBoxHelper.Show(
+        // Show 内部自行切 UI 线程，此处阻塞后台任务直至用户选择
+        var repair = MessageBoxHelper.Show(
             LocalizationHelper.GetString("VersionUpdate.ResourceBroken"),
             LocalizationHelper.GetString("Common.Error"),
-            MessageBoxButton.OK,
+            MessageBoxButton.YesNo,
             MessageBoxImage.Error,
             iconKey: ResourceToken.FatalGeometry,
-            iconBrushKey: ResourceToken.DangerBrush);
+            iconBrushKey: ResourceToken.DangerBrush,
+            yes: LocalizationHelper.GetString("VersionUpdate.IntegrityRepair.Yes"),
+            no: LocalizationHelper.GetString("VersionUpdate.IntegrityRepair.No"));
+        if (repair == MessageBoxResult.Yes)
+        {
+            _logger.Information("User chose auto repair on resource-broken dialog");
+
+            // 修复流程需要 UI 上下文；期间应用保持运行（任务启动已被标志拦截），
+            // 另一入口已在修复时由防重入兜底直接返回
+            Execute.OnUIThread(() => _ = Instances.VersionUpdateDialogViewModel.RunIntegrityRepairAsync());
+        }
+        else
+        {
+            // 暂不处理：保持运行，保留拖入本地完整包等后续更新途径；任务入口已被标志拦截
+            _logger.Information("User declined auto repair on resource-broken dialog, continuing");
+        }
     }
 
     /// <summary>

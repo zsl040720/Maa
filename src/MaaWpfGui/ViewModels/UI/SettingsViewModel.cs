@@ -2035,7 +2035,16 @@ public class SettingsViewModel : Screen
     {
         var rvm = (RootViewModel)this.Parent;
 
+        var newVersionFoundInfo = VersionUpdateSettings.NewVersionFoundInfo;
         var uiVersion = VersionUpdateSettingsUserControlModel.UiVersion;
+        var startupUpdateCheck = VersionUpdateSettings.StartupUpdateCheck;
+        var isDebug = Instances.VersionUpdateDialogViewModel.IsDebugVersion();
+
+        if (newVersionFoundInfo != uiVersion && !isDebug && !string.IsNullOrEmpty(newVersionFoundInfo) && startupUpdateCheck)
+        {
+            rvm.WindowVersionUpdateInfo = $"{newVersionFoundInfo}".Trim();
+        }
+
         rvm.WindowResourceUpdateInfo = VersionUpdateSettings.NewResourceFoundInfo;
 
         string prefix = ConfigFactory.CurrentConfig.Gui.WindowTitlePrefix;

@@ -104,8 +104,23 @@ public class ConnectSettingsUserControlModel : PropertyChangedBase
     /// Gets the list of the configuration of connection.
     /// </summary>
     public LocalizedObservableList<ConnectConfig> ConnectConfigList { get; } = new(
+        (ConnectConfig.General, "Connection.Config.General"),
+        (ConnectConfig.BlueStacks, "Connection.Config.BlueStacks"),
+        (ConnectConfig.MuMuEmulator12, "Connection.Config.MuMu"),
+        (ConnectConfig.MuMuArm, "Connection.Config.MuMuArm"),
+        (ConnectConfig.LDPlayer, "Connection.Config.LDPlayer"),
+        (ConnectConfig.Androws, "Connection.Config.Androws"),
+        (ConnectConfig.AVD, "Connection.Config.AVD"),
+        (ConnectConfig.ModAVD, "Connection.Config.ModAVD"),
+        (ConnectConfig.Nox, "Connection.Config.Nox"),
+        (ConnectConfig.XYAZ, "Connection.Config.XYAZ"),
+        (ConnectConfig.PC, "Connection.Config.PC"),
         (ConnectConfig.PlayTools, "Connection.Config.PlayTools"),
-        (ConnectConfig.PC, "Connection.Config.PC"));
+        (ConnectConfig.WSA, "Connection.Config.WSA"),
+        (ConnectConfig.Compatible, "Connection.Config.Compatible"),
+        (ConnectConfig.SecondResolution, "Connection.Config.SecondResolution"),
+        (ConnectConfig.GeneralWithoutScreencapErr, "Connection.Config.GeneralWithoutScreencapErr"),
+        (ConnectConfig.ARPS, "Connection.Config.ARPS"));
 
     public static string TouchModeVideoPath => Path.Combine(PathsHelper.BaseDir, "Res", "Video", "TouchMode.mp4");
 
@@ -265,11 +280,6 @@ public class ConnectSettingsUserControlModel : PropertyChangedBase
     {
         get;
         set {
-            if (value is not (ConnectConfig.PlayTools or ConnectConfig.PC))
-            {
-                return;
-            }
-
             var previousPlatform = PlatformDiff;
             Instances.AsstProxy.Connected = false;
             SetAndNotify(ref field, value);

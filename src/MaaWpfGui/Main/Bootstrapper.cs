@@ -479,13 +479,9 @@ public class Bootstrapper : Bootstrapper<RootViewModel>
 
         _hasMutex = true;
 
-        // 不应用或清理从官方版目录带过来的更新包。
-        if (PrtsEdition.AppUpdatesEnabled)
-        {
-            ConsumeDelegatedUpdateResult();
-        }
+        ConsumeDelegatedUpdateResult();
 
-        if (!VerifyInstallLocation() || (PrtsEdition.AppUpdatesEnabled && !TryApplyPendingUpdatePackage()))
+        if (!VerifyInstallLocation() || !TryApplyPendingUpdatePackage())
         {
             return;
         }
@@ -1263,7 +1259,7 @@ public class Bootstrapper : Bootstrapper<RootViewModel>
         Log.CloseAndFlush();
         base.OnExit(e);
 
-        if (PrtsEdition.AppUpdatesEnabled && !_isRestartingAfterUpdate)
+        if (!_isRestartingAfterUpdate)
         { // 如果是更新后重启，则不删除 .old
             if (Directory.Exists(".old"))
             {

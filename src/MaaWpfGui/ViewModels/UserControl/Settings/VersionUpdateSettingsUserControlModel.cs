@@ -390,6 +390,7 @@ public class VersionUpdateSettingsUserControlModel : PropertyChangedBase
         var credential = GetCredential(source);
         try
         {
+            await Instances.VersionUpdateDialogViewModel.VersionUpdateAndAskToRestartAsync();
             if (source == UpdateSource && revision == credential.Revision)
             {
                 await ResourceUpdater.ResourceUpdateAndReloadAsync();

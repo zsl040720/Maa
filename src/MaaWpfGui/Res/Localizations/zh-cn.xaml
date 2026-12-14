@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
 
-    <system:String x:Key="About.Edition">这是基于官方 MAA 的非官方修改版，仅用于 PC 端连接。问题请反馈给我们，不要提交给 MAA 官方。</system:String>
+    <system:String x:Key="About.Edition">本版本含非官方 PRTS-PC 连接组件。组件相关问题请反馈给我们，不要提交给 MAA 官方。</system:String>
     <system:String x:Key="About.Github">源码: GitHub</system:String>
     <system:String x:Key="About.QqChannel">QQ 频道</system:String>
     <system:String x:Key="About.QqGroup">QQ 群</system:String>
@@ -859,7 +859,7 @@
     <system:String x:Key="Connection.Config.XYAZ">逍遥模拟器</system:String>
     <system:String x:Key="Connection.ConnectFailed">连接失败</system:String>
     <system:String x:Key="Connection.ConnectSuccess">连接成功</system:String>
-    <system:String x:Key="Connection.Connecting">正在连接 PRTS-PC……</system:String>
+    <system:String x:Key="Connection.Connecting">正在连接模拟器……</system:String>
     <system:String x:Key="Connection.EmulatorException">检测模拟器出错\n请使用管理员权限打开本软件\n或手动设置连接</system:String>
     <system:String x:Key="Connection.EmulatorNotFound">未检测到任何模拟器\n请确认已启动模拟器\n如模拟器是以管理员权限启动，需以管理员权限启动本软件\n如仍无法检测，请手动设置连接</system:String>
     <system:String x:Key="Connection.EmulatorSelectionCancelled">已取消选择模拟器</system:String>
@@ -937,7 +937,7 @@ C:\Program Files\Netease\MuMuPlayer。
     <system:String x:Key="Connection.MultipleEmulatorsDetectedForConnection">检测到多个模拟器，请选择您要连接的模拟器：</system:String>
     <system:String x:Key="Connection.MuteGameWhileRunning">任务运行时游戏静音</system:String>
     <system:String x:Key="Connection.PlatformChangeRestart">请重启 MAA 以应用新的连接配置。</system:String>
-    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">请先在游戏里打开 MAA 联动。默认地址为 127.0.0.1:1717。</system:String>
+    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">在游戏里打开 MAA 联动，连接地址默认为 127.0.0.1:1717。&#10;想恢复官方原版：在 PRTS-PC 的 ｢MAA 联动｣ 页点 ｢卸载连接组件｣；或者用 MAA 自带的更新/修复功能重新下载官方文件。</system:String>
     <system:String x:Key="Connection.PlayTools.CheckSettings">连不上 PRTS-PC：请先在游戏里打开 MAA 联动开关</system:String>
     <system:String x:Key="Connection.PlayTools.Ended">PRTS-PC 已结束本次联动。回到游戏打开 MAA 联动开关，再点 ｢开始唤醒｣ 即可继续。</system:String>
     <system:String x:Key="Connection.PleaseSelectItem">请选择一项</system:String>
@@ -1310,11 +1310,9 @@ DEBUG 目录下保存的图片有数量限制，超出后会自动清理旧图�
     <system:String x:Key="Guide.Documentation.Path">您可以在 ｢{key=Settings.Title} - {key=Settings.About.Title} - {key=About.Website}｣ 找到 MAA 的官方网站和完整文档。</system:String>
     <system:String x:Key="Guide.Documentation.Title">📖 官网与文档</system:String>
     <system:String x:Key="Guide.Done">完成</system:String>
-    <system:String x:Key="Guide.Edition.Read">请先点开用户协议阅读，读完后点完成。</system:String>
-    <system:String x:Key="Guide.Edition.Title">这是 PRTS-PC 连接版，连接已设好。在辅助里点 ｢打开 MAA｣ 会自动打开联动，你只需在这里选好任务、点 ｢开始唤醒｣。</system:String>
     <system:String x:Key="Guide.GearContextMenu.Tip">右键点击齿轮，查看更多操作 ↓</system:String>
     <system:String x:Key="Guide.GenerateReport">请使用 ｢{key=Settings.Title} - {key=Settings.IssueReport.Title} - {key=Error.GenerateSupportPayload}｣ 生成错误报告，并点击蓝色的 ｢{key=Error.Issue}｣ 链接提交反馈。</system:String>
-    <system:String x:Key="Guide.GitHubIssue.Description">这是基于官方 MAA 的非官方修改版，仅用于 PC 端连接。问题请反馈给我们，不要提交给 MAA 官方。</system:String>
+    <system:String x:Key="Guide.GitHubIssue.Description">MAA Team 仅受理用户通过 GitHub 平台依照 Issue 模板规范提交的反馈，并保留对所有反馈的处理决定权。</system:String>
     <system:String x:Key="Guide.GitHubIssue.Title">⚠️ 反馈规范</system:String>
     <system:String x:Key="Guide.HoverActionButtons" xml:space="preserve">鼠标移到任务上，&#10;可复制/重命名/删除</system:String>
     <system:String x:Key="Guide.IssueReport.Subtitle">🔧 遇到问题时</system:String>
@@ -1931,10 +1929,11 @@ DEBUG 目录下保存的图片有数量限制，超出后会自动清理旧图�
     <system:String x:Key="Settings.TransitionSpeed.Normal">原速</system:String>
     <system:String x:Key="Settings.Ui.Title">界面设置</system:String>
     <system:String x:Key="Settings.Update.AlreadyLatest">已是最新版本~</system:String>
-    <system:String x:Key="Settings.Update.AutoCheck">定时检查资源更新</system:String>
+    <system:String x:Key="Settings.Update.AutoCheck">定时检查更新</system:String>
     <system:String x:Key="Settings.Update.AutoCheck.Tip">游戏内 00:00 / 18:00（对应服务器当地时间 04:00 / 22:00）</system:String>
-    <system:String x:Key="Settings.Update.AutoDownload">自动下载资源更新</system:String>
-    <system:String x:Key="Settings.Update.AutoDownload.Tip">关闭后只提示资源更新，仍可手动更新资源。</system:String>
+    <system:String x:Key="Settings.Update.AutoDownload">自动下载更新包</system:String>
+    <system:String x:Key="Settings.Update.AutoDownload.Tip" xml:space="preserve">取消勾选后，检测到新版本时（包括手动触发 ｢{key=Settings.Update.CheckNow}｣）将不再自动下载，仅通过系统通知提示并附带下载链接，可自行下载更新包后拖入 MAA 完成更新。
+若系统通知已关闭，则改为软件内通知，但软件内通知不提供可交互的下载按钮。</system:String>
     <system:String x:Key="Settings.Update.AutoInstall">自动安装更新包</system:String>
     <system:String x:Key="Settings.Update.AutoInstall.Tip">检测到新版本后不再弹窗询问，将在任务空闲时自动更新并重启 MAA</system:String>
     <system:String x:Key="Settings.Update.BuildDateTime">构建日期</system:String>
@@ -1960,7 +1959,7 @@ DEBUG 目录下保存的图片有数量限制，超出后会自动清理旧图�
     <system:String x:Key="Settings.Update.LocalResourcePackageTooOld">资源包版本（{0}）小于等于当前版本（{1}），已跳过导入。</system:String>
     <system:String x:Key="Settings.Update.MaaVersion">软件版本</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.Cdk">{key=Settings.Update.Source.MirrorChyan} CDK</system:String>
-    <system:String x:Key="Settings.Update.MirrorChyan.Cdk.Tip">填写 CDK 后可通过 Mirror 酱更新资源。</system:String>
+    <system:String x:Key="Settings.Update.MirrorChyan.Cdk.Tip" xml:space="preserve">填写 {key=Settings.Update.Source.MirrorChyan} CDK 后，支持软件与资源的自动更新，下载优先走高速 CDN，更稳定快速。</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.CdkRemainingDays">CDK 还剩 {0} 天到期。</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.Checking">正在验证 CDK……</system:String>
     <system:String x:Key="Settings.Update.MirrorChyan.ExpirationUnknown">未获取到 CDK 到期时间。</system:String>
@@ -1988,8 +1987,25 @@ DEBUG 目录下保存的图片有数量限制，超出后会自动清理旧图�
     <system:String x:Key="Settings.Update.Source">更新源</system:String>
     <system:String x:Key="Settings.Update.Source.Global">海外源</system:String>
     <system:String x:Key="Settings.Update.Source.MirrorChyan">Mirror酱</system:String>
-    <system:String x:Key="Settings.Update.Source.Tip">此来源只用于更新关卡、识别素材等游戏资源。连接版有新版时只在标题栏提示，不自动安装。</system:String>
-    <system:String x:Key="Settings.Update.StartupCheck">启动时检查资源更新</system:String>
+    <system:String x:Key="Settings.Update.Source.Tip" xml:space="preserve">
+🌏 使用{key=Settings.Update.Source.Global}：
+    • 未启用 GitHub Token 时，{key=Settings.Update.CheckNow}由 MAA Team 提供更新检测，从 GitHub 下载更新包；{key=Settings.Update.ResourceUpdate}由 {key=Settings.Update.Source.MirrorChyan} 提供免费的更新检测，可手动在设置中点击 ｢{key=Settings.Update.ResourceUpdate}｣ 从 GitHub 下载
+    • 填写并验证 GitHub Token 后，软件和资源的更新检查与下载均由 GitHub 提供。
+
+🔑 使用 {key=Settings.Update.Source.MirrorChyan}：
+    • 填写 CDK 后，支持软件与资源的自动更新
+    • 优先通过 {key=Settings.Update.Source.MirrorChyan} 高速 CDN 下载，更稳定快速
+
+📦 手动更新：
+    • {key=Settings.Update.CheckNow}：下载完整包或 OTA 更新包后拖入应用内，程序会自动解压并清理旧文件
+    • {key=Settings.Update.ResourceUpdate}：下载资源包后覆盖 resource 文件夹。资源为增量内容，请勿删除原文件夹，会资源损坏
+
+📄 更新说明：
+    • {key=Settings.Update.CheckNow}：包含界面与功能更新。界面改动、新功能需通过{key=Settings.Update.CheckNow}获得
+    • {key=Settings.Update.ResourceUpdate}：包含自动战斗新关卡、掉落识别图标、公招干员标签等素材数据
+    • 导航热更：自动触发，用于更新主界面提示与活动关卡入口。成功后右上角会显示 ｢{key=VersionUpdate.Api.UpdateSuccess}｣
+</system:String>
+    <system:String x:Key="Settings.Update.StartupCheck">启动时检查更新</system:String>
     <system:String x:Key="Settings.Update.Title">更新设置</system:String>
     <system:String x:Key="Settings.Update.UiVersion">界面版本</system:String>
     <system:String x:Key="TaskQueue.AdbReplacementTips">如果任务完全没有反应，请使用 ｢{key=Settings.Title} - {key=Settings.Connection.Title} - {key=Connection.ForcedReplaceAdb}｣，或触控模式选择 ADB Input（不推荐）。</system:String>
@@ -2602,13 +2618,10 @@ MAA 会从自选编队中每阶选 2 名六星干员，优先顺序如下：
     <system:String x:Key="VersionUpdate.Api.UpdateFailed">热更数据获取失败</system:String>
     <system:String x:Key="VersionUpdate.Api.UpdateSuccess">热更数据获取成功</system:String>
     <system:String x:Key="VersionUpdate.CheckNetworking">请检查网络连接或代理。</system:String>
-    <system:String x:Key="VersionUpdate.DelegatedFailure.Detected">上次软件更新未完成，请重新解压本连接版。原因：{0}</system:String>
+    <system:String x:Key="VersionUpdate.DelegatedFailure.Detected">上次自动更新失败，当前安装可能不完整，本次启动已跳过资源加载。请在接下来的对话框中选择修复方式。\n\n失败原因：{0}</system:String>
     <system:String x:Key="VersionUpdate.DelegatedFailure.ReasonFileLocked">更新过程中移动文件失败。文件可能被安全软件扫描、拦截或锁定，也可能被其他程序占用。若为安全软件导致，{key=VersionUpdate.SecurityWhitelist.Tip}也可重启电脑后重试。</system:String>
     <system:String x:Key="VersionUpdate.DelegatedFailure.ReasonPackageError">更新包或其解压产物可能已损坏或不完整。</system:String>
     <system:String x:Key="VersionUpdate.DelegatedFailure.ReasonUnknown">未知原因，详情请查看 debug 文件夹中的 gui.log。</system:String>
-    <system:String x:Key="VersionUpdate.Edition.New">查看连接版 {0}</system:String>
-    <system:String x:Key="VersionUpdate.Edition.Open">在浏览器中查看连接版发布说明</system:String>
-    <system:String x:Key="VersionUpdate.Edition.Retiring">请改用官方 MAA</system:String>
     <system:String x:Key="VersionUpdate.FullPackageUpgrade.Tip">请下载完整包并解压到新的文件夹，切勿直接覆盖原文件夹。\n可将原有的 config、data 与 debug 文件夹复制到新文件夹中，以保留原有配置和日志。</system:String>
     <system:String x:Key="VersionUpdate.GameResource.Failed">游戏资源更新失败，请稍后尝试。</system:String>
     <system:String x:Key="VersionUpdate.GameResource.Preparing">正在编制索引</system:String>
@@ -2616,7 +2629,7 @@ MAA 会从自选编队中每阶选 2 名六星干员，优先顺序如下：
     <system:String x:Key="VersionUpdate.GameResource.Updating">游戏资源正在更新。</system:String>
     <system:String x:Key="VersionUpdate.GameResource.UpdatingMirrorChyan">正在使用 ｢{key=Settings.Update.Source.MirrorChyan}｣ 更新资源{0}……</system:String>
     <system:String x:Key="VersionUpdate.GetReleaseNoteFailed">获取更新信息失败。</system:String>
-    <system:String x:Key="VersionUpdate.IntegrityCheck.Description">缺少 {0} 个安装文件（{1}）。请重新解压本连接版。</system:String>
+    <system:String x:Key="VersionUpdate.IntegrityCheck.Description">检测到 {0} 个安装文件缺失（{1}），部分功能可能无法使用。文件可能被某些安全软件拦截或删除，也可能被手动删除。若为安全软件导致，请前往对应软件的隔离区寻找并恢复文件，并{key=VersionUpdate.SecurityWhitelist.Tip}\n\n也可按下方说明手动重装：\n\n{key=VersionUpdate.FullPackageUpgrade.Tip}</system:String>
     <system:String x:Key="VersionUpdate.IntegrityCheck.Title">安装文件缺失</system:String>
     <system:String x:Key="VersionUpdate.IntegrityRepair.Canceled">已取消自动修复，下次启动时仍会提醒</system:String>
     <system:String x:Key="VersionUpdate.IntegrityRepair.Downloading">正在下载完整包以修复安装…</system:String>
@@ -2626,7 +2639,7 @@ MAA 会从自选编队中每阶选 2 名六星干员，优先顺序如下：
     <system:String x:Key="VersionUpdate.IntegrityRepair.Yes">自动修复（下载完整包并在重启后恢复）</system:String>
     <system:String x:Key="VersionUpdate.LocalUpdatePackageImported.Description">检测到可用的本地更新包，是否立即更新 MAA？（重启进程）</system:String>
     <system:String x:Key="VersionUpdate.LocalUpdatePackageImported.Title">本地更新包已就绪</system:String>
-    <system:String x:Key="VersionUpdate.LocalUpdatePackageUnsupported">无法导入 {0}。本连接版只接受 MaaResource 资源包。</system:String>
+    <system:String x:Key="VersionUpdate.LocalUpdatePackageUnsupported">无法识别压缩包：{0}\n仅支持拖入当前架构的完整包，或当前版本到更高版本的 OTA 更新包。\n当前版本：{1}\n当前架构：{2}\n支持的包名示例：MAA-v新版本-win-{2}.zip\n或 MAAComponent-OTA-{1}_v新版本-win-{2}.zip</system:String>
     <system:String x:Key="VersionUpdate.LowVersion">版本过低</system:String>
     <system:String x:Key="VersionUpdate.MinimumRequirements" xml:space="preserve">最低需求: </system:String>
     <system:String x:Key="VersionUpdate.MirrorChyan.BuildingOta">MirrorChyan 正在为此版本打包 OTA 增量更新包，将在 10 秒后自动重试</system:String>
@@ -2683,7 +2696,7 @@ D:\
     <system:String x:Key="VersionUpdate.PendingFullUpdate.Title">完整包更新需要手动确认</system:String>
     <system:String x:Key="VersionUpdate.PendingFullUpdate.Yes">我已手动确认并备份，继续更新</system:String>
     <system:String x:Key="VersionUpdate.RateLimited">更新请求受到速率限制，请稍后重试。</system:String>
-    <system:String x:Key="VersionUpdate.ResourceBroken">游戏资源加载失败，请重新解压本连接版。</system:String>
+    <system:String x:Key="VersionUpdate.ResourceBroken">资源损坏，可尝试自动修复（重新下载完整安装包），或暂不处理、稍后拖入本地完整包更新。\n\n{key=VersionUpdate.FullPackageUpgrade.Tip}</system:String>
     <system:String x:Key="VersionUpdate.ResourceVersion">资源版本</system:String>
     <system:String x:Key="VersionUpdate.SecurityWhitelist.Tip">建议将 MAA 所在文件夹加入对应软件白名单后再试。</system:String>
     <system:String x:Key="VersionUpdate.Title">版本信息</system:String>

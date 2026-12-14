@@ -46,9 +46,6 @@ public class RootViewModel : Conductor<Screen>.Collection.OneActive
 {
     private static readonly ILogger _logger = Log.ForContext<RootViewModel>();
 
-    private bool _editionChecked;
-    private PrtsEdition.Release? _editionRelease;
-
     /// <inheritdoc/>
     protected override void OnViewLoaded()
     {
@@ -75,8 +72,7 @@ public class RootViewModel : Conductor<Screen>.Collection.OneActive
         }
 
         ShowVersionMismatchWarningOnStartup();
-        _ = ShowEditionNoticeAsync();
-        if (PrtsEdition.AppUpdatesEnabled && SettingsViewModel.VersionUpdateSettings.VersionType == VersionUpdateSettingsUserControlModel.UpdateVersionType.Nightly &&
+        if (SettingsViewModel.VersionUpdateSettings.VersionType == VersionUpdateSettingsUserControlModel.UpdateVersionType.Nightly &&
             !SettingsViewModel.VersionUpdateSettings.HasAcknowledgedNightlyWarning)
         {
             MessageBoxHelper.Show(LocalizationHelper.GetString("VersionUpdate.NightlyWarning"));
@@ -108,8 +104,12 @@ public class RootViewModel : Conductor<Screen>.Collection.OneActive
     }
 
     /// <summary>
-    /// 对照 filelist.txt 检查安装，不用官方全量包修复。启动开关只控制资源更新。
-    /// Core 资源损坏时由原来的错误提示接管，避免重复弹窗。
+    /// 启动时的完整性检查与更新检查。
+    /// 对照 filelist.txt 检查安装文件是否缺失，缺失时弹窗询问是否修复（重新下载完整包）；
+    /// 未缺失、用户选择忽略、或修复未完成（失败/用户取消）时回退常规更新检查。
+    /// 资源已标记损坏时本检查整体跳过（扫描前后各检测一次标志），修复入口由资源损坏弹窗统一提供，
+    /// 不再叠加缺失弹窗或常规更新弹窗。前检测拦 OnStart 已置位的更新失败标志（时序有同步保证），
+    /// 后检测拦扫描期间 Init 才置位的资源损坏（两者并发赛跑）。
     /// 必须在主窗口显示之后执行，否则弹窗会成为唯一窗口，关闭时触发 WPF 退出。
     /// </summary>
     private static async Task StartupIntegrityCheckAndUpdateAsync()
@@ -137,50 +137,52 @@ public class RootViewModel : Conductor<Screen>.Collection.OneActive
                 shownFiles += ", …";
             }
 
-            MessageBoxHelper.Show(
+            var repairChoice = MessageBoxHelper.Show(
                 LocalizationHelper.GetStringFormat("VersionUpdate.IntegrityCheck.Description", missingFiles.Count, shownFiles),
                 LocalizationHelper.GetString("VersionUpdate.IntegrityCheck.Title"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Error,
+                yes: LocalizationHelper.GetString("VersionUpdate.IntegrityRepair.Yes"),
+                no: LocalizationHelper.GetString("VersionUpdate.IntegrityRepair.No"));
+            if (repairChoice == MessageBoxResult.Yes)
+            {
+                // 修复优先于常规更新检查，注册完成后会提示重启
+                _logger.Information("Integrity repair accepted by user, {Count} file(s) missing", missingFiles.Count);
+                var repairResult = await Instances.VersionUpdateDialogViewModel.RunIntegrityRepairAsync();
+                if (repairResult is Dialogs.VersionUpdateDialogViewModel.IntegrityRepairResult.Succeeded
+                    or Dialogs.VersionUpdateDialogViewModel.IntegrityRepairResult.AlreadyRunning)
+                {
+                    // AlreadyRunning 表示另一弹窗路径的修复仍在进行，由那条链路收尾，此处不叠加常规更新检查
+                    return;
+                }
+
+                if (repairResult == Dialogs.VersionUpdateDialogViewModel.IntegrityRepairResult.Canceled)
+                {
+                    // 用户主动取消修复：仍执行常规更新检查，持续取消时才不会一直收不到更新提示
+                    _logger.Information("Integrity repair canceled by user, falling back to regular update check");
+                }
+                else
+                {
+                    // 修复失败时回退常规更新检查：完整包升级可补齐缺失文件，
+                    // 但 OTA 增量只含版本间变化的文件，未变化的缺失文件不会被补上
+                    _logger.Warning("Integrity repair failed, falling back to regular update check");
+                }
+            }
+            else
+            {
+                _logger.Warning("Integrity repair declined by user, {Count} file(s) missing", missingFiles.Count);
+            }
         }
 
-        if (SettingsViewModel.VersionUpdateSettings.StartupUpdateCheck)
+        // 修复仍在进行中（另一弹窗路径已接受修复）时不叠加常规更新检查，避免下载与弹窗互相干扰；
+        // 修复已结束（失败/取消）时标志已复位，回退常规更新检查的行为不变
+        if (Instances.VersionUpdateDialogViewModel.IsIntegrityRepairRunning)
         {
-            await ResourceUpdater.ResourceUpdateAndReloadAsync();
-        }
-    }
-
-    private async Task ShowEditionNoticeAsync()
-    {
-        if (_editionChecked)
-        {
+            _logger.Information("Skip regular update check, integrity repair in progress");
             return;
         }
 
-        _editionChecked = true;
-        _editionRelease = await Task.Run(() => PrtsEdition.CheckAsync());
-        if (_editionRelease != null)
-        {
-            WindowVersionUpdateInfo = _editionRelease.ReturnToOfficial
-                ? LocalizationHelper.GetString("VersionUpdate.Edition.Retiring")
-                : LocalizationHelper.GetStringFormat("VersionUpdate.Edition.New", _editionRelease.Version);
-        }
-    }
-
-    [UsedImplicitly]
-    public void OpenEditionRelease()
-    {
-        if (_editionRelease != null)
-        {
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_editionRelease.Url) { UseShellExecute = true });
-            }
-            catch (Exception ex)
-            {
-                _logger.Warning(ex, "Could not open the connection edition release");
-            }
-        }
+        await Instances.VersionUpdateDialogViewModel.ShowUpdateOrDownload();
     }
 
     private static void ConfigBrokenCheck()
@@ -245,7 +247,7 @@ public class RootViewModel : Conductor<Screen>.Collection.OneActive
         ActiveItem = Instances.TaskQueueViewModel;
     }
 
-    private string _windowTitle = PrtsEdition.Title;
+    private string _windowTitle = "MAA";
 
     /// <summary>
     /// Gets or sets the window title.
@@ -256,7 +258,9 @@ public class RootViewModel : Conductor<Screen>.Collection.OneActive
         set => SetAndNotify(ref _windowTitle, value);
     }
 
-    private string _windowVersionUpdateInfo = string.Empty;
+    private string _windowVersionUpdateInfo = FakeUpdateHelper.HasPendingFakeUpdate
+        ? $"{LocalizationHelper.GetString("VersionUpdate.NewVersionFound.Title")}: {FakeUpdateHelper.TargetVersion}"
+        : string.Empty;
 
     /// <summary>
     /// Gets or sets the version update info.
@@ -438,8 +442,8 @@ public class RootViewModel : Conductor<Screen>.Collection.OneActive
             }
 #endif
 
-            // 连接版只走资源导入，不注册本体或增量更新包。
-            if (!PrtsEdition.AppUpdatesEnabled || !packageInspection.MatchedPattern)
+            // 不是版本更新包文件名模式时，尝试作为资源更新包导入（需读取 zip entry，开销较高）
+            if (!packageInspection.MatchedPattern)
             {
                 // zip 扫描开销较高（万级 entry），放到后台线程避免卡 UI
                 var (isResourcePackage, resourceDateTime) = await Task.Run(() => {

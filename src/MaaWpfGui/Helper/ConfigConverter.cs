@@ -790,11 +790,11 @@ public class ConfigConverter
                 catch
                 {
                 }
-                if (ConfigurationHelper.GetValue(ConfigurationKeys.ConnectConfig, "General") == nameof(ConnectConfig.PC))
+                var connectConfig = ConfigurationHelper.GetValue(ConfigurationKeys.ConnectConfig, "General");
+                if (Enum.TryParse<ConnectConfig>(connectConfig, true, out var config))
                 {
-                    ConfigFactory.CurrentConfig.Gui.ConnectSettings.Config = ConnectConfig.PC;
+                    ConfigFactory.CurrentConfig.Gui.ConnectSettings.Config = config;
                 }
-
                 ConfigFactory.CurrentConfig.Gui.ConnectSettings.AllowAdbRestart = ConfigurationHelper.GetValue(ConfigurationKeys.AllowAdbRestart, true);
                 ConfigFactory.CurrentConfig.Gui.ConnectSettings.AllowAdbHardRestart = ConfigurationHelper.GetValue(ConfigurationKeys.AllowAdbHardRestart, true);
                 var touch = ConfigurationHelper.GetValue(ConfigurationKeys.TouchMode, "minitouch");

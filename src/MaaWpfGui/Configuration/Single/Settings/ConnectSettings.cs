@@ -25,7 +25,6 @@ namespace MaaWpfGui.Configuration.Single.Settings;
 /// </summary>
 public partial class ConnectSettings : NotifyPropertyChangedWithValue, IJsonOnDeserialized
 {
-    private const string DefaultPlayToolsAddress = "127.0.0.1:1717";
     private static string _bindingPrefix = string.Empty;
 
     public void EventBinding(string key)
@@ -58,24 +57,13 @@ public partial class ConnectSettings : NotifyPropertyChangedWithValue, IJsonOnDe
         {
             TouchMode = TouchMode.MaaTouch;
         }
-
-        // 保留玩家选择的官方 PC 模式，其余旧连接方式迁到 PRTS-PC。
-        if (Config != ConnectConfig.PC)
-        {
-            Config = ConnectConfig.PlayTools;
-        }
-
-        if (string.IsNullOrWhiteSpace(PlayToolsAddress))
-        {
-            PlayToolsAddress = DefaultPlayToolsAddress;
-        }
     }
 
     public bool AutoDetect { get; set; } = true;
 
     public bool AlwaysAutoDetect { get; set; }
 
-    public ConnectConfig Config { get; set; } = ConnectConfig.PlayTools;
+    public ConnectConfig Config { get; set; } = ConnectConfig.General;
 
     public string AdbPath { get; set; } = string.Empty;
 
@@ -83,7 +71,7 @@ public partial class ConnectSettings : NotifyPropertyChangedWithValue, IJsonOnDe
 
     public string Address { get; set; } = string.Empty;
 
-    public string PlayToolsAddress { get; set; } = DefaultPlayToolsAddress;
+    public string PlayToolsAddress { get; set; } = "127.0.0.1:1717";
 
     public List<string> AddressHistory { get; set; } = [];
 
