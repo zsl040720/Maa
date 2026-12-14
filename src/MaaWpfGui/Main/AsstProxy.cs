@@ -26,6 +26,7 @@ using System.Net.Http;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls.Primitives;
@@ -909,9 +910,19 @@ public class AsstProxy
 
         // Console.WriteLine(json_str);
         var json = (JObject?)JsonConvert.DeserializeObject(jsonStr ?? string.Empty);
+
+        // 回调排入 UI 队列后可能已重新连接，不把旧的断开通知交给新任务。
+        var connection = Volatile.Read(ref _playToolsConnection);
         MaaService.ProcCallbackMsg dlg = ProcMsg;
         Execute.OnUIThread(
             () => {
+                if ((AsstMsg)msg == AsstMsg.ConnectionInfo && json?["what"]?.ToString() is "Disconnect" or "ScreencapFailed"
+                    && SettingsViewModel.ConnectSettings.IsPlayToolsConnectConfig)
+                {
+                    OnPlayToolsEnded(connection);
+                    return;
+                }
+
                 dlg((AsstMsg)msg, json);
             });
     }
@@ -1000,6 +1011,22 @@ public class AsstProxy
     private string _connectedAdb = string.Empty;
     private string _connectedAddress = string.Empty;
     private string _lastConnectionError = string.Empty;
+    private object? _playToolsConnection;
+
+    private void OnPlayToolsEnded(object? connection)
+    {
+        if (_destroying || connection == null || Interlocked.CompareExchange(ref _playToolsConnection, null, connection) != connection)
+        {
+            return;
+        }
+
+        Connected = false;
+        if (!_runningState.GetIdle() && !_runningState.GetStopping() && AsstRunning())
+        {
+            _ = Instances.TaskQueueViewModel.Stop(playToolsEnded: true);
+        }
+    }
+
     private IntPtr _attachWindowHwnd = IntPtr.Zero;
 
     /// <summary>
@@ -3353,13 +3380,18 @@ public class AsstProxy
         if (mode == ConnectConfig.PlayTools)
         {
             // PlayTools 没有 ADB 的 Connected 回调。每次连接直接握手，不额外探测端口。
+            Volatile.Write(ref _playToolsConnection, null);
             _lastConnectionError = string.Empty;
             AsstSetInstanceOption(InstanceOptionKey.ClientType, string.Empty);
             Connected = AsstSetInstanceOption(InstanceOptionKey.TouchMode, TouchMode.MacPlayTools.ToCustomString())
                 && AsstConnect(GetHandle(), string.Empty, address, nameof(ConnectConfig.General));
-            if (!Connected)
+            if (Connected)
             {
-                error = LocalizationHelper.GetString("Connection.ConnectFailed") + "\n" + LocalizationHelper.GetString("Connection.PlayTools.CheckSettings");
+                Volatile.Write(ref _playToolsConnection, new object());
+            }
+            else
+            {
+                error = LocalizationHelper.GetString("Connection.PlayTools.CheckSettings");
             }
 
             return Connected;

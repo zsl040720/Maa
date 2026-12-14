@@ -2831,15 +2831,16 @@ public class TaskQueueViewModel : Screen
     /// <para>On timeout, <see cref="SetStopped"/> is called automatically to force-reset UI state.</para>
     /// </summary>
     /// <param name="timeout">Timeout millisecond</param>
+    /// <param name="playToolsEnded">连接中断时只显示对应提示。</param>
     /// <returns>
     /// 是否在超时内确认 Core 停止；<see langword="false"/> 表示超时后由强制收口恢复。
     /// <para>尝试等待 core 成功停止运行，默认超时时间一分钟</para>
     /// <para>Try to wait for the core to stop running, the default timeout is one minute</para>
     /// </returns>
-    public async Task<bool> Stop(int timeout = 60 * 1000)
+    public async Task<bool> Stop(int timeout = 60 * 1000, bool playToolsEnded = false)
     {
         _runningState.SetStopping(true);
-        AddLog(LocalizationHelper.GetString("TaskQueue.Stopping"), splitMode: LogCardSplitMode.Both);
+        AddLog(LocalizationHelper.GetString(playToolsEnded ? "Connection.PlayTools.Ended" : "TaskQueue.Stopping"), splitMode: LogCardSplitMode.Both);
         await Task.Run(() => {
             if (!Instances.AsstProxy.AsstStop())
             {
