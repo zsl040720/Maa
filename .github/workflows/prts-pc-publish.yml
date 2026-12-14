@@ -1,9 +1,20 @@
 name: PRTS-PC 连接组件发布
 # 推送标签 prts-pc-publish/<官方版本>-<组件版本>（如 prts-pc-publish/v6.23.4-1.0.0）触发。
 # 组件 zip 取自已发布的 Release prts-pc-component-<官方版本>-<组件版本>，不重新构建。
+# 也可以手动或由自动跟版本触发（workflow_dispatch，填官方版本和组件版本）。
 on:
   push:
     tags: ["prts-pc-publish/*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "官方版本，如 v6.23.4"
+        type: string
+        required: true
+      edition:
+        description: "组件版本，如 1.0.2"
+        type: string
+        required: true
 
 permissions:
   contents: write
@@ -35,10 +46,15 @@ jobs:
     steps:
       - name: 解析标签
         id: tag
+        env:
+          IN_VER: ${{ inputs.version }}
+          IN_ED: ${{ inputs.edition }}
         run: |
           set -euo pipefail
-          if [[ ! "$GITHUB_REF_NAME" =~ ^prts-pc-publish/(v[0-9]+\.[0-9]+\.[0-9]+)-([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-            echo "标签格式错误：$GITHUB_REF_NAME"; exit 1
+          ref="$GITHUB_REF_NAME"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then ref="prts-pc-publish/$IN_VER-$IN_ED"; fi
+          if [[ ! "$ref" =~ ^prts-pc-publish/(v[0-9]+\.[0-9]+\.[0-9]+)-([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "版本格式错误：$ref"; exit 1
           fi
           ver="${BASH_REMATCH[1]}"; ed="${BASH_REMATCH[2]}"
           echo "version=$ver" >> "$GITHUB_OUTPUT"

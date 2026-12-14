@@ -1,4 +1,7 @@
 name: PRTS-PC 连接组件
+# 自动跟版本（prts-pc-track.yml，在默认分支上每小时跑）发现官方出了新正式版，会带 publish=true 触发这里：
+# 把连接层重放到新标签上编译，成功后建 Release 并触发发布流程（签名清单、上传服务器）。
+run-name: ${{ inputs.publish && format('自动：{0}', inputs.upstream) || format('组件构建 {0}', github.ref_name) }}
 on:
   push:
     branches: ["prts-pc/v6.23.4"]
@@ -9,6 +12,10 @@ on:
         description: "官方稳定标签，留空取最新正式版"
         type: string
         required: false
+      publish:
+        description: "编译成功后直接建 Release 并发布（自动跟版本用）"
+        type: boolean
+        default: false
   # 经主管确认后再启用；定时触发从默认分支读取本工作流。
   # schedule:
   #   - cron: "17 3 * * *"
@@ -16,14 +23,19 @@ on:
 permissions:
   contents: read
 
+env:
+  # 组件版本：连接层改了才升；跟官方新版时沿用。
+  EDITION: 1.0.2
+
 jobs:
   component:
     if: github.repository == 'zsl040720/Maa' && !github.event.deleted
     runs-on: windows-2025-vs2026
     timeout-minutes: 45
+    outputs:
+      version: ${{ steps.upstream.outputs.version }}
     env:
       BASE: v6.23.4
-      EDITION: 1.0.2
     steps:
       - uses: actions/checkout@v7
         with:
@@ -114,3 +126,49 @@ jobs:
           retention-days: 3
           if-no-files-found: error
           compression-level: 0
+
+  # 自动跟版本：编译成功后建 Release，再触发发布流程（GITHUB_TOKEN 推的标签不会触发别的流程，所以用 workflow_dispatch）。
+  release:
+    needs: component
+    if: inputs.publish && needs.component.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VER: ${{ needs.component.outputs.version }}
+    steps:
+      - name: 取本次编译的组件
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "component-$VER" -D art
+          src=$(ls art/*-component.zip); [ "$(ls art/*-component.zip | wc -l)" = 1 ]
+          file="PRTS-PC-MAA-$VER-$EDITION-win-x64.zip"
+          cp "$src" "$file"
+          unzip -p "$file" component.json | jq -e --arg v "$VER" --arg e "$EDITION" '.maa_version == $v and .edition == $e' > /dev/null
+          sha=$(sha256sum "$file" | cut -d' ' -f1)
+          echo "FILE=$file" >> "$GITHUB_ENV"
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+
+      - name: 建 Release
+        run: |
+          set -euo pipefail
+          rel="prts-pc-component-$VER-$EDITION"
+          if gh release view "$rel" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::$rel 已存在，未覆盖"; exit 1
+          fi
+          printf '%s\n' \
+            "非官方。仅供 PRTS-PC 客户端自动安装：装进玩家的官方 MAA $VER，只替换 MAA.dll（安装前备份原文件，可一键卸载还原）。" \
+            "" \
+            "- 自动跟版本：连接层 $EDITION 重放到官方 $VER 上编译。" \
+            "- 连接层源码：$GITHUB_SHA（分支 $GITHUB_REF_NAME）" \
+            "- SHA256（zip）：$SHA" \
+            "" \
+            "问题请反馈给我们，不要提交给 MAA 官方。" > notes.md
+          gh release create "$rel" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "PRTS-PC 连接组件 $EDITION（对应 MAA $VER）" --notes-file notes.md "$FILE"
+
+      - name: 触发发布
+        run: gh workflow run prts-pc-publish.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f version="$VER" -f edition="$EDITION"
