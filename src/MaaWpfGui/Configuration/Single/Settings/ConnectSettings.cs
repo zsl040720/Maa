@@ -59,8 +59,12 @@ public partial class ConnectSettings : NotifyPropertyChangedWithValue, IJsonOnDe
             TouchMode = TouchMode.MaaTouch;
         }
 
-        // 连接版逐档切换到 PlayTools，保留原有的独立地址和 ADB 设置。
-        Config = ConnectConfig.PlayTools;
+        // 保留玩家选择的官方 PC 模式，其余旧连接方式迁到 PRTS-PC。
+        if (Config != ConnectConfig.PC)
+        {
+            Config = ConnectConfig.PlayTools;
+        }
+
         if (string.IsNullOrWhiteSpace(PlayToolsAddress))
         {
             PlayToolsAddress = DefaultPlayToolsAddress;

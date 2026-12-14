@@ -103,9 +103,8 @@
                 Margin="0,5"
                 hc:InfoElement.Title="{DynamicResource Connection.Config}"
                 DisplayMemberPath="Display"
-                IsEnabled="False"
                 ItemsSource="{Binding ConnectConfigList}"
-                SelectedValue="{Binding ConnectConfig, Mode=OneWay}"
+                SelectedValue="{Binding ConnectConfig}"
                 SelectedValuePath="Value" />
 
             <StackPanel d:Visibility="Visible" Visibility="{c:Binding IsPCConnectConfig}">

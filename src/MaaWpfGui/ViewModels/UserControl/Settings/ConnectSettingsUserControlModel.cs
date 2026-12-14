@@ -104,7 +104,8 @@ public class ConnectSettingsUserControlModel : PropertyChangedBase
     /// Gets the list of the configuration of connection.
     /// </summary>
     public LocalizedObservableList<ConnectConfig> ConnectConfigList { get; } = new(
-        (ConnectConfig.PlayTools, "Connection.Config.PlayTools"));
+        (ConnectConfig.PlayTools, "Connection.Config.PlayTools"),
+        (ConnectConfig.PC, "Connection.Config.PC"));
 
     public static string TouchModeVideoPath => Path.Combine(PathsHelper.BaseDir, "Res", "Video", "TouchMode.mp4");
 
@@ -264,7 +265,7 @@ public class ConnectSettingsUserControlModel : PropertyChangedBase
     {
         get;
         set {
-            if (value != ConnectConfig.PlayTools)
+            if (value is not (ConnectConfig.PlayTools or ConnectConfig.PC))
             {
                 return;
             }

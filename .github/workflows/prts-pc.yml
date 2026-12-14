@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 45
     env:
       BASE: v6.23.4
-      EDITION: 1.0.0
+      EDITION: 1.0.1
     steps:
       - uses: actions/checkout@v7
         with:
