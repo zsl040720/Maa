@@ -854,7 +854,7 @@ Please ensure only the target emulator is running during detection. Running mult
     <system:String x:Key="Connection.Config.MuMuArm">MuMu Player (Windows ARM)</system:String>
     <system:String x:Key="Connection.Config.Nox">Nox</system:String>
     <system:String x:Key="Connection.Config.PC">Arknights PC Client (Community-maintained)</system:String>
-    <system:String x:Key="Connection.Config.PlayTools">PlayTools</system:String>
+    <system:String x:Key="Connection.Config.PlayTools">PRTS-PC</system:String>
     <system:String x:Key="Connection.Config.SecondResolution">2nd Resolution</system:String>
     <system:String x:Key="Connection.Config.WSA">Old version of WSA</system:String>
     <system:String x:Key="Connection.Config.XYAZ">MEmu</system:String>
@@ -937,9 +937,9 @@ Note:
     <system:String x:Key="Connection.MultipleEmulatorsDetectedForConnection">Multiple emulators detected, please select the emulator you want to connect to:</system:String>
     <system:String x:Key="Connection.MuteGameWhileRunning">Mute the game while tasks are running</system:String>
     <system:String x:Key="Connection.PlatformChangeRestart">Restart MAA to apply the new connection preset.</system:String>
-    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">Start the PlayTools-compatible client first.&#10;No ADB or emulator is required.&#10;Enter the client’s address in host:port format (default: 127.0.0.1:1717).</system:String>
+    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">Enable MAA integration in the game. Default address: 127.0.0.1:1717.</system:String>
     <system:String x:Key="Connection.PlayTools.CheckSettings">Cannot connect to PRTS-PC. Enable MAA integration in the game first.</system:String>
-    <system:String x:Key="Connection.PlayTools.Ended">PRTS-PC ended the connection. Tasks stopped.</system:String>
+    <system:String x:Key="Connection.PlayTools.Ended">PRTS-PC ended this session. Turn on MAA integration in the game, then click Start to continue.</system:String>
     <system:String x:Key="Connection.PleaseSelectItem">Please select an item</system:String>
     <system:String x:Key="Connection.RestartAdb">Trying to restart the ADB Server</system:String>
     <system:String x:Key="Connection.RetryOnDisconnected">Retry launching the emulator when ADB connection fails</system:String>
@@ -1310,6 +1310,8 @@ Cache files (such as maps, operator avatars, etc.) need to be regenerated after 
     <system:String x:Key="Guide.Documentation.Path">You can find MAA's official website and complete documentation at "{key=Settings.Title} - {key=Settings.About.Title} - {key=About.Website}".</system:String>
     <system:String x:Key="Guide.Documentation.Title">📖 Website &amp; Documentation</system:String>
     <system:String x:Key="Guide.Done">Done</system:String>
+    <system:String x:Key="Guide.Edition.Read">Open the user agreement before clicking Done.</system:String>
+    <system:String x:Key="Guide.Edition.Title">This PRTS-PC edition is ready to connect. Open MAA in the helper to enable integration automatically. Select tasks here and click Start.</system:String>
     <system:String x:Key="Guide.GearContextMenu.Tip">Right-click the gear icon for more options ↓</system:String>
     <system:String x:Key="Guide.GenerateReport">Please use "{key=Settings.Title} - {key=Settings.IssueReport.Title} - {key=Error.GenerateSupportPayload}" to generate an error report, and click the blue "{key=Error.Issue}" link to submit feedback.</system:String>
     <system:String x:Key="Guide.GitHubIssue.Description">An unofficial build of MAA for PC connections only. Report issues to us, not to the official MAA project.</system:String>

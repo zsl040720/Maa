@@ -855,7 +855,7 @@ MaaFwAdb タッチモードとは併用できません。</system:String>
     <system:String x:Key="Connection.Config.MuMuArm">MuMu エミュレータ（Windows ARM）</system:String>
     <system:String x:Key="Connection.Config.Nox">NoxPlayer</system:String>
     <system:String x:Key="Connection.Config.PC">アークナイツ PC クライアント（コミュニティ保守）</system:String>
-    <system:String x:Key="Connection.Config.PlayTools">PlayTools</system:String>
+    <system:String x:Key="Connection.Config.PlayTools">PRTS-PC</system:String>
     <system:String x:Key="Connection.Config.SecondResolution">2番目の決議</system:String>
     <system:String x:Key="Connection.Config.WSA">古いバージョンのWSA</system:String>
     <system:String x:Key="Connection.Config.XYAZ">MEmu</system:String>
@@ -940,9 +940,9 @@ C:\Program Files\Netease\MuMuPlayer を入力してください。
     <system:String x:Key="Connection.MultipleEmulatorsDetectedForConnection">複数のエミュレータが検出されました。接続するエミュレータを選択してください：</system:String>
     <system:String x:Key="Connection.MuteGameWhileRunning">タスク実行中はゲームをミュートする</system:String>
     <system:String x:Key="Connection.PlatformChangeRestart">新しい接続構成を適用するには、MAA を再起動してください。</system:String>
-    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">先に PlayTools 対応クライアントを起動してください。&#10;ADB やエミュレーターは不要です。&#10;クライアントのアドレスを host:port 形式で入力してください（既定値：127.0.0.1:1717）。</system:String>
+    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">ゲーム内で MAA 連携を有効にしてください。既定値：127.0.0.1:1717</system:String>
     <system:String x:Key="Connection.PlayTools.CheckSettings">PRTS-PC に接続できません。ゲーム内で MAA 連携を有効にしてください。</system:String>
-    <system:String x:Key="Connection.PlayTools.Ended">PRTS-PC の連携が終了し、タスクを停止しました。</system:String>
+    <system:String x:Key="Connection.PlayTools.Ended">PRTS-PC の連携が終了しました。ゲーム内で MAA 連携をオンにして開始を押すと再開できます。</system:String>
     <system:String x:Key="Connection.PleaseSelectItem">項目を選択してください</system:String>
     <system:String x:Key="Connection.RestartAdb">ADBサーバーの再起動を試みています</system:String>
     <system:String x:Key="Connection.RetryOnDisconnected">ADB接続が失敗した場合、エミュレータの起動を試みる</system:String>
@@ -1313,6 +1313,8 @@ DEBUGディレクトリに保存される画像には数量制限があり、超
     <system:String x:Key="Guide.Documentation.Path">MAA の公式サイトと完全なドキュメントは ｢{key=Settings.Title} - {key=Settings.About.Title} - {key=About.Website}｣ でご覧いただけます。</system:String>
     <system:String x:Key="Guide.Documentation.Title">📖 公式サイトとドキュメント</system:String>
     <system:String x:Key="Guide.Done">完了</system:String>
+    <system:String x:Key="Guide.Edition.Read">利用規約を開いてから完了を押してください。</system:String>
+    <system:String x:Key="Guide.Edition.Title">PRTS-PC 接続版は設定済みです。補助メニューの ｢MAA を開く｣ で連携がオンになります。ここでタスクを選んで開始してください。</system:String>
     <system:String x:Key="Guide.GearContextMenu.Tip">歯車アイコンを右クリックでその他の操作 ↓</system:String>
     <system:String x:Key="Guide.GenerateReport">｢{key=Settings.Title} - {key=Settings.IssueReport.Title} - {key=Error.GenerateSupportPayload}｣ を使用してエラーレポートを生成し、青い ｢{key=Error.Issue}｣ リンクをクリックしてフィードバックを送信してください。</system:String>
     <system:String x:Key="Guide.GitHubIssue.Description">PC 接続専用の MAA 非公式改変版です。問題は MAA 公式ではなく、この版の開発者に報告してください。</system:String>

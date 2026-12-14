@@ -853,7 +853,7 @@
     <system:String x:Key="Connection.Config.MuMuArm">MuMu 模擬器（Windows ARM）</system:String>
     <system:String x:Key="Connection.Config.Nox">夜神模擬器</system:String>
     <system:String x:Key="Connection.Config.PC">明日方舟 PC 端（社群維護）</system:String>
-    <system:String x:Key="Connection.Config.PlayTools">PlayTools</system:String>
+    <system:String x:Key="Connection.Config.PlayTools">PRTS-PC</system:String>
     <system:String x:Key="Connection.Config.SecondResolution">第二解析度</system:String>
     <system:String x:Key="Connection.Config.WSA">WSA 舊版本</system:String>
     <system:String x:Key="Connection.Config.XYAZ">逍遙模擬器</system:String>
@@ -937,9 +937,9 @@ C:\Program Files\Netease\MuMuPlayer
     <system:String x:Key="Connection.MultipleEmulatorsDetectedForConnection">偵測到多個模擬器，請選擇您要連線的模擬器：</system:String>
     <system:String x:Key="Connection.MuteGameWhileRunning">任務執行時遊戲靜音</system:String>
     <system:String x:Key="Connection.PlatformChangeRestart">請重新啟動 MAA 以套用新的連線類型。</system:String>
-    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">請先啟動支援 PlayTools 的用戶端，無需 ADB 或模擬器。&#10;按 host:port 格式填入用戶端提供的位址，預設為 127.0.0.1:1717。</system:String>
+    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">請先在遊戲裡開啟 MAA 聯動。預設位址為 127.0.0.1:1717。</system:String>
     <system:String x:Key="Connection.PlayTools.CheckSettings">無法連線 PRTS-PC：請先在遊戲中開啟 MAA 聯動</system:String>
-    <system:String x:Key="Connection.PlayTools.Ended">PRTS-PC 已結束本次聯動，任務已停止</system:String>
+    <system:String x:Key="Connection.PlayTools.Ended">PRTS-PC 已結束本次聯動。回到遊戲開啟 MAA 聯動，再點 ｢開始喚醒｣ 即可繼續。</system:String>
     <system:String x:Key="Connection.PleaseSelectItem">請選擇一項</system:String>
     <system:String x:Key="Connection.RestartAdb">正在嘗試重開 ADB 服務</system:String>
     <system:String x:Key="Connection.RetryOnDisconnected">ADB 連線失敗時嘗試啟動模擬器</system:String>
@@ -1310,6 +1310,8 @@ DEBUG 目錄下儲存的圖片有數量限制，超出後會自動清理舊圖�
     <system:String x:Key="Guide.Documentation.Path">您可以在 ｢{key=Settings.Title} - {key=Settings.About.Title} - {key=About.Website}｣ 找到 MAA 的官方網站和完整文件。</system:String>
     <system:String x:Key="Guide.Documentation.Title">📖 官網與文件</system:String>
     <system:String x:Key="Guide.Done">完成</system:String>
+    <system:String x:Key="Guide.Edition.Read">請先點開使用者協議，閱讀後點完成。</system:String>
+    <system:String x:Key="Guide.Edition.Title">這是 PRTS-PC 連線版，連線已設定好。在輔助裡點 ｢開啟 MAA｣ 會自動開啟聯動，你只需在這裡選好任務、點 ｢開始喚醒｣。</system:String>
     <system:String x:Key="Guide.GearContextMenu.Tip">右鍵點擊齒輪圖示，查看更多操作 ↓</system:String>
     <system:String x:Key="Guide.GenerateReport">請使用 ｢{key=Settings.Title} - {key=Settings.IssueReport.Title} - {key=Error.GenerateSupportPayload}｣ 產生錯誤報告，並點擊藍色的 ｢{key=Error.Issue}｣ 連結提交回饋。</system:String>
     <system:String x:Key="Guide.GitHubIssue.Description">這是基於官方 MAA 的非官方修改版，僅用於 PC 端連線。問題請回報給我們，請勿提交給 MAA 官方。</system:String>

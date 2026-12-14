@@ -854,7 +854,7 @@ MaaFwAdb 터치 모드와는 호환되지 않습니다.</system:String>
     <system:String x:Key="Connection.Config.MuMuArm">MuMu 에뮬레이터 (Windows ARM)</system:String>
     <system:String x:Key="Connection.Config.Nox">Nox</system:String>
     <system:String x:Key="Connection.Config.PC">명일방주 PC 클라이언트 (커뮤니티 유지보수)</system:String>
-    <system:String x:Key="Connection.Config.PlayTools">PlayTools</system:String>
+    <system:String x:Key="Connection.Config.PlayTools">PRTS-PC</system:String>
     <system:String x:Key="Connection.Config.SecondResolution">분할 화면</system:String>
     <system:String x:Key="Connection.Config.WSA">WSA 레거시 버전</system:String>
     <system:String x:Key="Connection.Config.XYAZ">MEmu</system:String>
@@ -938,9 +938,9 @@ C:\Program Files\Netease\MuMuPlayer으로 입력해야 합니다.
     <system:String x:Key="Connection.MultipleEmulatorsDetectedForConnection">여러 에뮬레이터가 감지되었습니다. 연결할 에뮬레이터를 선택하세요:</system:String>
     <system:String x:Key="Connection.MuteGameWhileRunning">작업 실행 중 게임 음소거</system:String>
     <system:String x:Key="Connection.PlatformChangeRestart">새 연결 프리셋을 적용하려면 MAA를 재시작하세요.</system:String>
-    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">먼저 PlayTools를 지원하는 클라이언트를 실행하세요.&#10;ADB나 에뮬레이터는 필요하지 않습니다.&#10;클라이언트 주소를 host:port 형식으로 입력하세요(기본값: 127.0.0.1:1717).</system:String>
+    <system:String x:Key="Connection.PlayTools.Address.Tip" xml:space="preserve">게임 내에서 MAA 연동을 켜세요. 기본 주소: 127.0.0.1:1717</system:String>
     <system:String x:Key="Connection.PlayTools.CheckSettings">PRTS-PC에 연결할 수 없습니다. 게임에서 MAA 연동을 켜 주세요.</system:String>
-    <system:String x:Key="Connection.PlayTools.Ended">PRTS-PC 연동이 종료되어 작업을 중지했습니다.</system:String>
+    <system:String x:Key="Connection.PlayTools.Ended">PRTS-PC 연동이 종료되었습니다. 게임에서 MAA 연동을 켜고 시작을 누르면 계속할 수 있습니다.</system:String>
     <system:String x:Key="Connection.PleaseSelectItem">항목을 선택하세요</system:String>
     <system:String x:Key="Connection.RestartAdb">ADB 서버 재시작을 시도 중입니다</system:String>
     <system:String x:Key="Connection.RetryOnDisconnected">연결 실패 시 에뮬레이터 재시작</system:String>
@@ -1311,6 +1311,8 @@ DEBUG 디렉토리에 저장된 이미지는 수량 제한이 있으며 초과 �
     <system:String x:Key="Guide.Documentation.Path">"{key=Settings.Title} - {key=Settings.About.Title} - {key=About.Website}"에서 MAA의 공식 웹사이트와 전체 문서를 찾을 수 있습니다.</system:String>
     <system:String x:Key="Guide.Documentation.Title">📖 공식 웹사이트 및 문서</system:String>
     <system:String x:Key="Guide.Done">완료</system:String>
+    <system:String x:Key="Guide.Edition.Read">이용 약관을 열어 읽은 후 완료를 누르세요.</system:String>
+    <system:String x:Key="Guide.Edition.Title">PRTS-PC 연결판은 연결 설정이 완료되었습니다. 도우미에서 MAA 열기를 누르면 자동으로 연동됩니다. 작업을 선택하고 시작을 누르세요.</system:String>
     <system:String x:Key="Guide.GearContextMenu.Tip">톱니바퀴 아이콘을 우클릭하면 더 많은 작업 ↓</system:String>
     <system:String x:Key="Guide.GenerateReport">"{key=Settings.Title} - {key=Settings.IssueReport.Title} - {key=Error.GenerateSupportPayload}"를 사용하여 오류 보고서를 생성하고 파란색 "{key=Error.Issue}" 링크를 클릭하여 피드백을 제출하세요.</system:String>
     <system:String x:Key="Guide.GitHubIssue.Description">PC 연결 전용 MAA 비공식 수정판입니다. 문제는 MAA 공식 팀이 아닌 이 버전의 개발팀에 제보해 주세요.</system:String>
