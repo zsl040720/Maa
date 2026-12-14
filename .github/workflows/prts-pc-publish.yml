@@ -1,0 +1,174 @@
+name: PRTS-PC 连接组件发布
+# 推送标签 prts-pc-publish/<官方版本>-<组件版本>（如 prts-pc-publish/v6.23.4-1.0.0）触发。
+# 组件 zip 取自已发布的 Release prts-pc-component-<官方版本>-<组件版本>，不重新构建。
+on:
+  push:
+    tags: ["prts-pc-publish/*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prts-pc-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'zsl040720/Maa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: zsl040720/Maa
+      SERVER_HOST: 101.43.12.175
+      SERVER_BASE: http://101.43.12.175/maa-component
+      MANIFEST_TAG: prts-pc-manifest
+      MIN_CLIENT: "2.0"
+      MIRRORS: >-
+        ["http://101.43.12.175/maa-component/{version}/{file}",
+         "https://github.com/zsl040720/Maa/releases/download/prts-pc-component-{version}-{edition}/{file}"]
+      SIGN_PUB: |
+        -----BEGIN PUBLIC KEY-----
+        MCowBQYDK2VwAyEAvKh9Bf/j5A/SqQlTfcFhYJUz9v7jHEQzes86gfqAzfY=
+        -----END PUBLIC KEY-----
+      KNOWN_HOSTS: "101.43.12.175 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAIdQQawsJI4Z7jH9W1csc6za5+gnjqHiVKrR4XuSXbz"
+    steps:
+      - name: 解析标签
+        id: tag
+        run: |
+          set -euo pipefail
+          if [[ ! "$GITHUB_REF_NAME" =~ ^prts-pc-publish/(v[0-9]+\.[0-9]+\.[0-9]+)-([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "标签格式错误：$GITHUB_REF_NAME"; exit 1
+          fi
+          ver="${BASH_REMATCH[1]}"; ed="${BASH_REMATCH[2]}"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "edition=$ed" >> "$GITHUB_OUTPUT"
+          echo "release=prts-pc-component-$ver-$ed" >> "$GITHUB_OUTPUT"
+          echo "file=PRTS-PC-MAA-$ver-$ed-win-x64.zip" >> "$GITHUB_OUTPUT"
+
+      - name: 取组件并核对
+        id: zip
+        env:
+          VER: ${{ steps.tag.outputs.version }}
+          ED: ${{ steps.tag.outputs.edition }}
+          REL: ${{ steps.tag.outputs.release }}
+          FILE: ${{ steps.tag.outputs.file }}
+        run: |
+          set -euo pipefail
+          mkdir -p work/dl && cd work
+          gh release download "$REL" --repo "$REPO" --pattern '*.zip' --dir dl
+          if [ -f "dl/$FILE" ]; then src="dl/$FILE"; else
+            n=$(ls dl/*.zip | wc -l); [ "$n" = 1 ] || { echo "Release 里的 zip 不唯一"; exit 1; }
+            src=$(ls dl/*.zip)
+          fi
+          cp "$src" "$FILE"
+          head -c 2 "$FILE" | grep -q '^PK' || { echo "不是 zip"; exit 1; }
+          unzip -p "$FILE" component.json > component.json
+          jq -e --arg v "$VER" --arg e "$ED" '.maa_version == $v and .edition == $e' component.json > /dev/null \
+            || { echo "component.json 与标签不符"; cat component.json; exit 1; }
+          echo "size=$(stat -c %s "$FILE")" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$FILE" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          # 备用源用同一个文件名
+          if [ ! -f "dl/$FILE" ]; then gh release upload "$REL" "$FILE" --repo "$REPO"; fi
+
+      - name: 取线上清单（先验签）
+        run: |
+          set -euo pipefail
+          cd work
+          printf '%s' "$SIGN_PUB" > sign.pub
+          verify() { base64 -d "$2" > sig.bin && openssl pkeyutl -verify -pubin -inkey sign.pub -rawin -in "$1" -sigfile sig.bin > /dev/null; }
+          code=$(curl -sS -o old.json -w '%{http_code}' "$SERVER_BASE/manifest.json")
+          if [ "$code" = 200 ]; then
+            curl -sSf -o old.json.sig "$SERVER_BASE/manifest.json.sig"
+            verify old.json old.json.sig || { echo "线上清单验签失败"; exit 1; }
+            echo "沿用服务器上的清单"
+          elif [ "$code" = 404 ]; then
+            if gh release download "$MANIFEST_TAG" --repo "$REPO" --pattern 'manifest.json*' --dir gh 2>/dev/null; then
+              verify gh/manifest.json gh/manifest.json.sig || { echo "GitHub 清单验签失败"; exit 1; }
+              cp gh/manifest.json old.json; echo "服务器暂无清单，沿用 GitHub 上的清单"
+            else
+              echo '{"versions":{}}' > old.json; echo "首次发布"
+            fi
+          else
+            echo "服务器返回 $code"; exit 1
+          fi
+
+      - name: 生成并签名清单
+        env:
+          VER: ${{ steps.tag.outputs.version }}
+          ED: ${{ steps.tag.outputs.edition }}
+          FILE: ${{ steps.tag.outputs.file }}
+          SIZE: ${{ steps.zip.outputs.size }}
+          SHA: ${{ steps.zip.outputs.sha256 }}
+          SIGN_KEY: ${{ secrets.MAA_MANIFEST_SIGN_KEY }}
+        run: |
+          set -euo pipefail
+          cd work
+          old_sha=$(jq -r --arg v "$VER" '.versions[$v].sha256 // empty' old.json)
+          if [ -n "$old_sha" ] && [ "$old_sha" != "$SHA" ]; then
+            old_ed=$(jq -r --arg v "$VER" '.versions[$v].edition // empty' old.json)
+            if [ "$old_ed" = "$ED" ]; then echo "同一组件版本内容不同，拒绝覆盖"; exit 1; fi
+          fi
+          latest=$( (jq -r '.versions | keys[]' old.json; echo "$VER") | sort -uV | tail -1)
+          jq --arg v "$VER" --arg e "$ED" --arg f "$FILE" --argjson s "$SIZE" --arg h "$SHA" \
+             --arg m "$MIN_CLIENT" --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg latest "$latest" \
+             --argjson mirrors "$MIRRORS" '
+            {schema: 1, updated: $now, latest: $latest,
+             versions: ((.versions // {}) + {($v): {file: $f, size: $s, sha256: $h, edition: $e, min_client: $m}}),
+             mirrors: $mirrors}
+            | .edition = .versions[$latest].edition' old.json > manifest.json
+          cat manifest.json
+          umask 077
+          printf '%s\n' "$SIGN_KEY" > sign.key
+          openssl pkeyutl -sign -inkey sign.key -rawin -in manifest.json -out manifest.sig.bin
+          rm -f sign.key
+          base64 -w0 manifest.sig.bin > manifest.json.sig
+          openssl pkeyutl -verify -pubin -inkey sign.pub -rawin -in manifest.json -sigfile manifest.sig.bin
+
+      - name: 上传到服务器
+        env:
+          VER: ${{ steps.tag.outputs.version }}
+          FILE: ${{ steps.tag.outputs.file }}
+          UPLOAD_KEY: ${{ secrets.MAA_UPLOAD_KEY }}
+        run: |
+          set -euo pipefail
+          cd work
+          umask 077
+          printf '%s\n' "$UPLOAD_KEY" > upload.key
+          printf '%s\n' "$KNOWN_HOSTS" > maa_known_hosts
+          set +e
+          out=$(tar -cf - "$FILE" manifest.json manifest.json.sig | ssh -i upload.key -o IdentitiesOnly=yes \
+                -o StrictHostKeyChecking=yes -o UserKnownHostsFile=./maa_known_hosts -o BatchMode=yes \
+                -o ConnectTimeout=20 "maa-upload@$SERVER_HOST" upload "$VER" 2>&1)
+          rc=$?
+          set -e
+          rm -f upload.key
+          echo "$out"
+          [ $rc = 0 ] && [ "$(printf '%s' "$out" | tail -1)" = "OK $VER" ] || { echo "上传失败（$rc）"; exit 1; }
+
+      - name: 核对线上结果
+        env:
+          VER: ${{ steps.tag.outputs.version }}
+          FILE: ${{ steps.tag.outputs.file }}
+          SHA: ${{ steps.zip.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          cd work
+          curl -sSf -H 'Cache-Control: no-cache' -o live.json "$SERVER_BASE/manifest.json?t=$(date +%s)"
+          cmp live.json manifest.json || { echo "线上清单与刚上传的不一致（可能有缓存）"; exit 1; }
+          curl -sSf -o live.zip "$SERVER_BASE/$VER/$FILE"
+          [ "$(sha256sum live.zip | cut -d' ' -f1)" = "$SHA" ] || { echo "线上组件哈希不符"; exit 1; }
+          echo "服务器核对通过"
+
+      - name: 更新 GitHub 备用清单
+        env:
+          REL: ${{ steps.tag.outputs.release }}
+        run: |
+          set -euo pipefail
+          cd work
+          if ! gh release view "$MANIFEST_TAG" --repo "$REPO" > /dev/null 2>&1; then
+            gh release create "$MANIFEST_TAG" --repo "$REPO" --target "$GITHUB_SHA" --latest=false \
+              --title "PRTS-PC 连接组件清单（备用源）" --notes "非官方。PRTS-PC 客户端用的组件清单备用源，每次发布自动替换附件。"
+          fi
+          gh release upload "$MANIFEST_TAG" manifest.json manifest.json.sig --repo "$REPO" --clobber
+          gh release upload "$REL" manifest.json manifest.json.sig --repo "$REPO" --clobber

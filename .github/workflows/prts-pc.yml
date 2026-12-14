@@ -2,6 +2,7 @@ name: PRTS-PC 连接组件
 on:
   push:
     branches: ["prts-pc/v6.23.4"]
+    paths-ignore: [".github/workflows/prts-pc-publish.yml"]
   workflow_dispatch:
     inputs:
       upstream:
