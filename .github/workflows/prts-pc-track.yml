@@ -1,0 +1,80 @@
+name: PRTS-PC 跟官方新版
+# 每小时看一次 MAA 官方有没有出新的正式版；我们的清单里还没有这个版本的连接组件，就触发
+# prts-pc.yml（publish=true）把连接层重放到新版上编译、建 Release、签名清单、上传服务器。
+# 重放冲突或编译失败：这一轮标红（GitHub 会发邮件），之后同一个版本不再自动重试，等人工处理后手动重跑。
+# 定时任务只从默认分支读取，所以本文件放在 dev-v2；连接层本身在 vars.PRTS_PC_BRANCH（默认 prts-pc/v6.23.4）。
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: prts-pc-track
+  cancel-in-progress: false
+
+jobs:
+  track:
+    if: github.repository == 'zsl040720/Maa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: zsl040720/Maa
+      BRANCH: ${{ vars.PRTS_PC_BRANCH || 'prts-pc/v6.23.4' }}
+      MANIFEST: https://github.com/zsl040720/Maa/releases/download/prts-pc-manifest/manifest.json
+    steps:
+      - name: 看官方最新正式版
+        id: check
+        run: |
+          set -euo pipefail
+          ver=$(gh api repos/MaaAssistantArknights/MaaAssistantArknights/releases/latest --jq 'select(.draft == false and .prerelease == false) | .tag_name')
+          if [[ ! "$ver" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "官方最新不是正式版：$ver"; exit 0; fi
+          have=$(curl -fsSL --retry 2 "$MANIFEST" | jq -r --arg v "$ver" '.versions[$v].edition // empty')
+          if [ -n "$have" ]; then echo "$ver 已有连接组件 $have"; exit 0; fi
+          # 同一个版本已经自动跑过：还在跑就等它；失败过就不再重试（避免每小时一封失败邮件）。
+          prev=$(gh run list -R "$REPO" --workflow prts-pc.yml --limit 50 --json displayTitle,status,conclusion,databaseId \
+                   --jq "[.[] | select(.displayTitle == \"自动：$ver\")] | first // empty")
+          if [ -n "$prev" ]; then
+            echo "$ver 已经自动跑过：$prev"
+            if [ "$(jq -r .conclusion <<<"$prev")" = failure ]; then
+              echo "::warning::$ver 上次自动编译失败，需要人工处理后在 prts-pc.yml 手动重跑（upstream=$ver，publish=true）"
+            fi
+            exit 0
+          fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+
+      - name: 编译并发布
+        if: steps.check.outputs.version != ''
+        env:
+          VER: ${{ steps.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh workflow run prts-pc.yml -R "$REPO" --ref "$BRANCH" -f upstream="$VER" -f publish=true
+          id=""
+          for _ in $(seq 1 30); do
+            sleep 10
+            id=$(gh run list -R "$REPO" --workflow prts-pc.yml --limit 10 --json displayTitle,databaseId \
+                   --jq "[.[] | select(.displayTitle == \"自动：$VER\")] | first | .databaseId // empty")
+            [ -n "$id" ] && break
+          done
+          [ -n "$id" ] || { echo "::error::没找到刚触发的编译"; exit 1; }
+          echo "编译：https://github.com/$REPO/actions/runs/$id"
+          gh run watch "$id" -R "$REPO" --interval 30 --exit-status > /dev/null || { echo "::error::$VER 连接组件编译失败（多半是官方改动和连接层冲突），需要人工处理"; exit 1; }
+
+      - name: 等清单上线
+        if: steps.check.outputs.version != ''
+        env:
+          VER: ${{ steps.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 40); do
+            ed=$(curl -fsSL --retry 2 "$MANIFEST" | jq -r --arg v "$VER" '.versions[$v].edition // empty' || true)
+            if [ -n "$ed" ]; then echo "$VER 连接组件 $ed 已上线"; exit 0; fi
+            sleep 30
+          done
+          echo "::error::$VER 编译成功，但 20 分钟内清单没更新，检查 PRTS-PC 连接组件发布流程"
+          exit 1
