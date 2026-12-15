@@ -480,7 +480,14 @@ public class AsstProxy
         _callback = CallbackFunction;
         _runningState = RunningState.Instance;
         var idle = new PlayToolsIdle();
-        _runningState.StateChanged += (_, e) => idle.Changed(e, CurrentPlayToolsConnection);
+        _runningState.StateChanged += (_, e) => {
+            if (!e.NewState.Idle && (e.OldState.Idle || e.OldState.Owner != e.NewState.Owner))
+            {
+                Interlocked.Increment(ref _playToolsRound);
+            }
+
+            idle.Changed(e, CurrentPlayToolsConnection);
+        };
         _tasksStatus.CollectionChanged += (in NotifyCollectionChangedEventArgs<KeyValuePair<AsstTaskId, (TaskType, TaskStatus)>> args) => {
             if (args.Action == NotifyCollectionChangedAction.Reset)
             {
@@ -924,25 +931,22 @@ public class AsstProxy
             return;
         }
 
+        var connection = Volatile.Read(ref _playToolsConnection);
         var jsonStr = PtrToStringCustom(jsonBuffer, Encoding.UTF8);
 
         // Console.WriteLine(json_str);
         var json = (JObject?)JsonConvert.DeserializeObject(jsonStr ?? string.Empty);
 
-        // 回调排入 UI 队列后可能已重新连接，不把旧的断开通知交给新任务。
-        var connection = Volatile.Read(ref _playToolsConnection);
-        MaaService.ProcCallbackMsg dlg = ProcMsg;
-        Execute.OnUIThread(
-            () => {
-                if ((AsstMsg)msg == AsstMsg.ConnectionInfo && json?["what"]?.ToString() is "Disconnect" or "ScreencapFailed"
-                    && SettingsViewModel.ConnectSettings.IsPlayToolsConnectConfig)
-                {
-                    OnPlayToolsEnded(connection);
-                    return;
-                }
+        // 在排入 UI 队列前固定本轮任务，断线与宿主显式结束只触发一次停止。
+        if ((AsstMsg)msg == AsstMsg.ConnectionInfo && json?["what"]?.ToString() is "Disconnect" or "ScreencapFailed"
+            && SettingsViewModel.ConnectSettings.IsPlayToolsConnectConfig)
+        {
+            _ = connection?.EndAsync();
+            return;
+        }
 
-                dlg((AsstMsg)msg, json);
-            });
+        MaaService.ProcCallbackMsg dlg = ProcMsg;
+        Execute.OnUIThread(() => dlg((AsstMsg)msg, json));
     }
 
     // 保护 _handle 的读写快照；销毁在锁内原子取走并清零，使并发调用者只会拿到销毁前句柄或 Zero
@@ -1030,29 +1034,55 @@ public class AsstProxy
     private string _connectedAddress = string.Empty;
     private string _lastConnectionError = string.Empty;
     private readonly System.Threading.Lock _playToolsConnectLock = new();
-    private object? _playToolsConnection;
+    private PlayToolsConnection? _playToolsConnection;
+    private long _playToolsRound;
 
     private object? CurrentPlayToolsConnection() =>
         !_destroying && Connected && SettingsViewModel.ConnectSettings.IsPlayToolsConnectConfig
             ? Volatile.Read(ref _playToolsConnection) : null;
 
-    private void OnPlayToolsEnded(object? connection)
+    private async Task<bool> OnPlayToolsEnded(PlayToolsConnection connection, CancellationToken token)
     {
-        lock (_handleLock)
-        {
-            if (_destroying || connection == null || connection != _playToolsConnection)
+        var round = Volatile.Read(ref _playToolsRound);
+        bool Current() => !_destroying && connection == Volatile.Read(ref _playToolsConnection)
+            && round == Volatile.Read(ref _playToolsRound) && SettingsViewModel.ConnectSettings.IsPlayToolsConnectConfig
+            && (connection.Round == round || _runningState.GetIdle() || (connection.Round == 0 && _runningState.Owner == RunOwner.None));
+
+        Task<bool>? stopping = null;
+        await Execute.OnUIThreadAsync(() => {
+            lock (_handleLock)
             {
-                return;
+                if (!Current() || !Connected || token.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                Connected = false;
             }
 
-            Volatile.Write(ref _playToolsConnection, null);
-            Connected = false;
+            stopping = !_runningState.GetIdle() && !_runningState.GetStopping() &&
+                (AsstRunning() || _runningState.Owner is RunOwner.TaskQueue or RunOwner.Copilot)
+                ? Instances.TaskQueueViewModel.Stop(playToolsCurrent: Current)
+                : Task.FromResult(true);
+        }).ConfigureAwait(false);
+
+        if (stopping == null || !await stopping.ConfigureAwait(false))
+        {
+            return false;
         }
 
-        if (!_runningState.GetIdle() && !_runningState.GetStopping() && AsstRunning())
+        // Stop 返回只代表 Core 轮询结束，TaskChainStopped 到达后 UI 才会真正恢复空闲。
+        while (Current() && !token.IsCancellationRequested)
         {
-            _ = Instances.TaskQueueViewModel.Stop(playToolsEnded: true);
+            if (_runningState.GetIdle() && !_runningState.GetStopping() && !AsstRunning())
+            {
+                return Current();
+            }
+
+            await Task.Delay(50, token).ConfigureAwait(false);
         }
+
+        return false;
     }
 
     private IntPtr _attachWindowHwnd = IntPtr.Zero;
@@ -3452,8 +3482,15 @@ public class AsstProxy
                 }
 
                 // 空闲时 Core 会先释放原控制器；只有真正握手成功才发布新标记。
-                Volatile.Write(ref _playToolsConnection, connected ? new object() : null);
+                var connection = connected ? new PlayToolsConnection(OnPlayToolsEnded) : null;
+                if (_runningState.Owner != RunOwner.None)
+                {
+                    connection?.BindRound(Volatile.Read(ref _playToolsRound));
+                }
+
+                Interlocked.Exchange(ref _playToolsConnection, connection)?.Cancel();
                 Connected = connected;
+                connection?.Listen(address);
             }
 
             return connected;
@@ -4287,6 +4324,7 @@ public class AsstProxy
     /// <returns>是否成功。</returns>
     public bool AsstStart()
     {
+        Volatile.Read(ref _playToolsConnection)?.BindRound(Volatile.Read(ref _playToolsRound));
         var muteStarted = SettingsViewModel.ConnectSettings.ExtraConfig is Win32Extra { MuteWhileRunning: true } &&
                           GameAudioMuteManager.Start(_attachWindowHwnd, () => !_runningState.GetIdle());
         var result = MaaService.AsstStart(GetHandle());
@@ -4334,6 +4372,7 @@ public class AsstProxy
             handle = _handle;
             _handle = AsstHandle.Zero;
             _destroying = true;
+            Interlocked.Exchange(ref _playToolsConnection, null)?.Cancel();
             Connected = false;
         }
 

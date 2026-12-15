@@ -2832,17 +2832,22 @@ public class TaskQueueViewModel : Screen
     /// <para>On timeout, <see cref="SetStopped"/> is called automatically to force-reset UI state.</para>
     /// </summary>
     /// <param name="timeout">Timeout millisecond</param>
-    /// <param name="playToolsEnded">连接中断时只显示对应提示。</param>
+    /// <param name="playToolsCurrent">连接中断时复核连接与任务轮次，避免后台停止或超时收尾落到新任务。</param>
     /// <returns>
     /// 是否在超时内确认 Core 停止；<see langword="false"/> 表示超时后由强制收口恢复。
     /// <para>尝试等待 core 成功停止运行，默认超时时间一分钟</para>
     /// <para>Try to wait for the core to stop running, the default timeout is one minute</para>
     /// </returns>
-    public async Task<bool> Stop(int timeout = 60 * 1000, bool playToolsEnded = false)
+    public async Task<bool> Stop(int timeout = 60 * 1000, Func<bool>? playToolsCurrent = null)
     {
         _runningState.SetStopping(true);
-        AddLog(LocalizationHelper.GetString(playToolsEnded ? "Connection.PlayTools.Ended" : "TaskQueue.Stopping"), splitMode: LogCardSplitMode.Both);
+        AddLog(LocalizationHelper.GetString(playToolsCurrent != null ? "Connection.PlayTools.Ended" : "TaskQueue.Stopping"), splitMode: LogCardSplitMode.Both);
         await Task.Run(() => {
+            if (playToolsCurrent != null && (!playToolsCurrent() || _runningState.GetIdle()))
+            {
+                return;
+            }
+
             if (!Instances.AsstProxy.AsstStop())
             {
                 _logger.Warning("Failed to stop Asst");
@@ -2852,8 +2857,18 @@ public class TaskQueueViewModel : Screen
         int count = 0;
         while (Instances.AsstProxy.AsstRunning() && count <= timeout / 100)
         {
+            if (playToolsCurrent?.Invoke() == false)
+            {
+                return false;
+            }
+
             await Task.Delay(100);
             count++;
+        }
+
+        if (playToolsCurrent?.Invoke() == false)
+        {
+            return false;
         }
 
         if (Instances.AsstProxy.AsstRunning())
