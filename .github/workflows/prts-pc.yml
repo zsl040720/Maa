@@ -1,5 +1,5 @@
 name: PRTS-PC 连接组件
-# 自动跟版本（prts-pc-track.yml，在默认分支上每小时跑）发现官方出了新正式版，会带 publish=true 触发这里：
+# 自动跟版本（默认分支上的 prts-pc-track.yml）发现官方出了新正式版，会带 publish=true 触发这里：
 # 把连接层重放到新标签上编译，成功后建 Release 并触发发布流程（签名清单、上传服务器）。
 run-name: ${{ inputs.publish && format('自动：{0}', inputs.upstream) || format('组件构建 {0}', github.ref_name) }}
 on:
@@ -76,15 +76,18 @@ jobs:
           origin=$(git rev-parse HEAD)
           base=f380458967b54995db4faeb05e99a6c79c1f4914
           git merge-base --is-ancestor "$base" "$origin"
+          # 打包工具始终取自本次 fork 提交，切换到官方源码后从工作树外调用。
+          git cat-file blob "$origin:tools/BuildPrtsComponent.ps1" > "$RUNNER_TEMP/BuildPrtsComponent.ps1"
           git fetch --no-tags https://github.com/MaaAssistantArknights/MaaAssistantArknights.git "refs/tags/$VERSION"
           tag=$(git rev-parse 'FETCH_HEAD^{commit}')
           if [[ "$VERSION" == "$BASE" ]]; then
             test "$tag" = "$base"
           else
+            # 只重放 WPF 最终差异，不让中间提交、文档或工作流冲突阻断新版本。
+            patch="$RUNNER_TEMP/prts-wpf.patch"
+            git diff --binary --full-index --no-renames --no-ext-diff --no-textconv "$base" "$origin" -- src/MaaWpfGui/ > "$patch"
             git switch --detach "$tag"
-            git config user.name 'Component build'
-            git config user.email 'component@localhost'
-            if ! git cherry-pick "$base..$origin"; then
+            if ! git -c core.autocrlf=false apply --3way "$patch"; then
               git diff --name-only --diff-filter=U
               echo "::error::重放连接层失败，需人工处理，未发布组件"
               exit 1
@@ -104,7 +107,7 @@ jobs:
           $version = $env:VERSION.Substring(1)
           $props = @("-p:InformationalVersion=$env:VERSION", "-p:Version=$version", "-p:FileVersion=$version", "-p:AssemblyVersion=$version", "-p:PrtsEditionVersion=$env:EDITION")
           dotnet publish src/MaaWpfGui/MaaWpfGui.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true -o "$env:RUNNER_TEMP/wpf" @props
-          ./tools/BuildPrtsComponent.ps1 -MaaVersion $env:VERSION -Edition $env:EDITION -OfficialZip "$env:RUNNER_TEMP/official.zip" -OfficialSha256 $env:OFFICIAL_SHA -PublishDir "$env:RUNNER_TEMP/wpf" -OutputDir "$env:RUNNER_TEMP/output"
+          & "$env:RUNNER_TEMP/BuildPrtsComponent.ps1" -MaaVersion $env:VERSION -Edition $env:EDITION -OfficialZip "$env:RUNNER_TEMP/official.zip" -OfficialSha256 $env:OFFICIAL_SHA -PublishDir "$env:RUNNER_TEMP/wpf" -OutputDir "$env:RUNNER_TEMP/output"
 
       - uses: actions/upload-artifact@v7
         if: steps.upstream.outputs.version != ''
